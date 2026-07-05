@@ -1,0 +1,1615 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>重要文獻互動報告｜文獻導讀</title>
+  <style>
+    @font-face {
+      font-family: "Report Noto Sans TC";
+      src: url("fonts/NotoSansTC-VF.ttf") format("truetype");
+      font-weight: 100 900;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: "Report Noto Serif TC";
+      src: url("fonts/NotoSerifTC-VF.ttf") format("truetype");
+      font-weight: 100 900;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      --paper: #fbfaf6;
+      --ink: #142232;
+      --muted: #60717d;
+      --line: #d7dfdc;
+      --blue: #123f74;
+      --teal: #16817a;
+      --amber: #c4771f;
+      --coral: #c95c4a;
+      --soft-teal: #e7f3f1;
+      --surface: #fff;
+      --shadow: 0 18px 42px rgba(20, 34, 50, .12);
+      --sans: "Report Noto Sans TC", "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", "Heiti TC", "Segoe UI", Arial, sans-serif;
+      --serif: "Report Noto Serif TC", "Noto Serif TC", "PMingLiU", "MingLiU", "Songti TC", Georgia, serif;
+      --mono: "Cascadia Mono", Consolas, Menlo, Monaco, monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button { font: inherit; letter-spacing: 0; }
+
+    .stage {
+      width: 100vw;
+      height: 100vh;
+      display: grid;
+      grid-template-columns: 20fr 80fr;
+      overflow: hidden;
+      background:
+        linear-gradient(90deg, rgba(18, 63, 116, .05) 1px, transparent 1px),
+        linear-gradient(0deg, rgba(18, 63, 116, .04) 1px, transparent 1px),
+        var(--paper);
+      background-size: 36px 36px;
+    }
+
+    .left {
+      height: 100vh;
+      padding: 14px;
+      border-right: 1px solid var(--line);
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      gap: 8px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, .76);
+    }
+
+    .right {
+      height: 100vh;
+      padding: 18px 18px 18px 20px;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      gap: 14px;
+      overflow: hidden;
+    }
+
+    .eyebrow {
+      margin: 0 0 4px;
+      color: var(--teal);
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    h1, h2, h3, p { margin-top: 0; }
+
+    h1 {
+      margin-bottom: 5px;
+      font-family: var(--serif);
+      font-size: 25px;
+      line-height: 1.08;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .flow-panel,
+    .doc-switch,
+    .viewer-toolbar,
+    .reader {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, .94);
+      box-shadow: var(--shadow);
+    }
+
+    .flow-panel {
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      position: relative;
+      min-height: 0;
+    }
+
+    .flow-frame {
+      height: 100%;
+      max-width: 100%;
+      aspect-ratio: 1024 / 1792;
+      position: relative;
+    }
+
+    .flow-frame img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: fill;
+      user-select: none;
+      pointer-events: none;
+    }
+
+    .flow-node {
+      position: absolute;
+      left: 50%;
+      width: 74%;
+      height: 8.1%;
+      display: grid;
+      place-items: center;
+      padding: 6px 14px;
+      border: 2px solid transparent;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, .02);
+      color: var(--blue);
+      text-align: center;
+      cursor: pointer;
+      transform: translate(-50%, -50%);
+      transition: border-color .14s ease, background .14s ease, box-shadow .14s ease, color .14s ease;
+    }
+
+    .flow-node .zh {
+      display: block;
+      font-size: 22px;
+      line-height: 1.08;
+      font-weight: 900;
+    }
+
+    .flow-node .en {
+      display: block;
+      margin-top: 2px;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .flow-node:hover,
+    .flow-node:focus-visible,
+    .flow-node.active {
+      border-color: transparent;
+      background: transparent;
+      color: transparent;
+      box-shadow: none;
+      outline: none;
+    }
+
+    .flow-node[data-mode="myThesis"] { top: 6.2%; }
+    .flow-node[data-mode="pdf"] { top: 17.7%; }
+    .flow-node[data-mode="author"] { top: 29.1%; }
+    .flow-node[data-mode="summary"] { top: 40.4%; }
+    .flow-node[data-mode="framework"] { top: 51.7%; }
+    .flow-node[data-mode="method"] { top: 62.9%; }
+    .flow-node[data-mode="results"] { top: 74.1%; }
+    .flow-node[data-mode="sections"] { top: 85.1%; }
+    .flow-node[data-mode="thesis"] { top: 95.0%; }
+
+    .doc-switch {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      padding: 8px;
+      box-shadow: none;
+    }
+
+    .doc-btn,
+    .tool-btn,
+    .section-btn {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+      font-weight: 800;
+      transition: background .14s ease, border-color .14s ease, color .14s ease;
+    }
+
+    .doc-btn {
+      min-height: 52px;
+      padding: 5px 6px;
+      font-size: 14px;
+      line-height: 1.12;
+    }
+
+    .doc-btn span {
+      display: block;
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .doc-btn:hover,
+    .doc-btn.active,
+    .tool-btn:hover,
+    .tool-btn.active,
+    .section-btn:hover,
+    .section-btn.active {
+      border-color: var(--teal);
+      background: var(--soft-teal);
+      color: var(--teal);
+    }
+
+    .viewer-toolbar {
+      min-height: 90px;
+      padding: 14px 16px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 12px;
+      box-shadow: none;
+    }
+
+    .viewer-toolbar h2 {
+      margin: 0 0 4px;
+      font-family: var(--serif);
+      font-size: 31px;
+      line-height: 1.12;
+    }
+
+    .viewer-toolbar p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .tool-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .tool-btn {
+      min-width: 42px;
+      height: 42px;
+      padding: 0 12px;
+      font-size: 16px;
+    }
+
+    .zoom-label {
+      min-width: 66px;
+      text-align: center;
+      color: var(--muted);
+      font-weight: 900;
+    }
+
+    .zoom-input {
+      width: 76px;
+      height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--ink);
+      font: inherit;
+      font-size: 16px;
+      font-weight: 900;
+      text-align: center;
+    }
+
+    .zoom-input:focus {
+      border-color: var(--teal);
+      outline: 2px solid rgba(22, 129, 122, .18);
+      outline-offset: 1px;
+    }
+
+    .zoom-unit {
+      margin-left: -6px;
+      color: var(--muted);
+      font-weight: 900;
+    }
+
+    .hidden { display: none !important; }
+
+    .reader {
+      min-height: 0;
+      overflow: auto;
+      box-shadow: none;
+    }
+
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      background: #2b2b2b;
+    }
+
+    .article-panel {
+      min-height: 100%;
+      padding: 28px 34px 42px;
+      background:
+        linear-gradient(135deg, rgba(22, 129, 122, .035), transparent 28%),
+        rgba(255, 255, 255, .88);
+    }
+
+    .article-panel h2 {
+      margin-bottom: 15px;
+      font-family: var(--serif);
+      font-size: 52px;
+      line-height: 1.08;
+      color: var(--blue);
+    }
+
+    .article-panel h3 {
+      margin: 0 0 12px;
+      color: var(--blue);
+      font-size: 32px;
+      line-height: 1.2;
+    }
+
+    .article-panel p,
+    .article-panel li {
+      color: #172c3f;
+      font-size: 29px;
+      line-height: 1.68;
+    }
+
+    .article-panel ul {
+      margin: 0;
+      padding-left: 1.2em;
+    }
+
+    .article-panel a {
+      color: var(--teal);
+      font-weight: 900;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 4px;
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .pill {
+      display: inline-grid;
+      min-height: 34px;
+      place-items: center;
+      padding: 4px 12px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: #eef5fd;
+      color: var(--blue);
+      font-size: 17px;
+      font-weight: 900;
+    }
+
+    .content-block {
+      margin-top: 16px;
+      padding: 24px 28px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, .9);
+    }
+
+    .content-block + .content-block { margin-top: 18px; }
+    .content-block p:last-child { margin-bottom: 0; }
+
+    .source-text {
+      display: block;
+      width: 100%;
+      max-width: none;
+      white-space: normal;
+    }
+
+    .section-summary {
+      margin-top: 26px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(13, 53, 92, 0.18);
+      color: #173a58;
+      font-weight: 650;
+    }
+
+    .section-nav {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .section-btn {
+      min-height: 52px;
+      padding: 0 18px;
+      font-size: 22px;
+    }
+
+    .section-index {
+      min-width: 72px;
+      color: var(--muted);
+      text-align: center;
+      font-size: 23px;
+      font-weight: 900;
+    }
+
+    @media (max-width: 1200px) {
+      .flow-node { width: 74%; }
+      .flow-node .zh { font-size: 19px; }
+      .article-panel h2 { font-size: 42px; }
+      .article-panel p, .article-panel li { font-size: 25px; }
+    }
+
+    @media (max-width: 1500px), (max-height: 850px) {
+      .left {
+        padding: 10px;
+        gap: 7px;
+      }
+
+      .right {
+        padding: 12px;
+        gap: 10px;
+      }
+
+      h1 { font-size: 22px; }
+
+      .viewer-toolbar {
+        min-height: 76px;
+        padding: 10px 12px;
+      }
+
+      .viewer-toolbar h2 { font-size: 26px; }
+      .viewer-toolbar p { font-size: 13px; }
+
+      .tool-row { gap: 8px; }
+
+      .tool-btn,
+      .zoom-input {
+        height: 38px;
+        font-size: 15px;
+      }
+
+      .tool-btn {
+        min-width: 38px;
+        padding: 0 10px;
+      }
+
+      .zoom-input { width: 70px; }
+
+      .doc-btn {
+        min-height: 46px;
+        font-size: 13px;
+      }
+
+      .article-panel {
+        padding: 22px 26px 34px;
+      }
+
+      .article-panel h2 { font-size: 40px; }
+      .article-panel h3 { font-size: 27px; }
+
+      .article-panel p,
+      .article-panel li {
+        font-size: 24px;
+        line-height: 1.62;
+      }
+
+      .content-block {
+        margin-top: 12px;
+        padding: 20px 22px;
+      }
+
+      .flow-node .zh { font-size: 20px; }
+      .flow-node .en { font-size: 9px; }
+
+      .section-btn {
+        min-height: 46px;
+        padding: 0 15px;
+        font-size: 20px;
+      }
+
+      .section-index { font-size: 20px; }
+    }
+
+    @media (max-width: 1366px), (max-height: 760px) {
+      .stage { background-size: 30px 30px; }
+
+      .left {
+        padding: 8px;
+      }
+
+      .right {
+        padding: 10px;
+        gap: 8px;
+      }
+
+      h1 { font-size: 20px; }
+
+      .viewer-toolbar {
+        min-height: 68px;
+        padding: 8px 10px;
+      }
+
+      .viewer-toolbar h2 { font-size: 23px; }
+      .viewer-toolbar p { font-size: 12px; }
+
+      .tool-btn,
+      .zoom-input {
+        height: 34px;
+        font-size: 14px;
+      }
+
+      .tool-btn {
+        min-width: 34px;
+        padding: 0 8px;
+      }
+
+      .zoom-input { width: 64px; }
+
+      .doc-switch {
+        gap: 6px;
+        padding: 6px;
+      }
+
+      .doc-btn {
+        min-height: 40px;
+        font-size: 12px;
+      }
+
+      .article-panel {
+        padding: 18px 20px 28px;
+      }
+
+      .article-panel h2 {
+        margin-bottom: 10px;
+        font-size: 34px;
+      }
+
+      .article-panel h3 { font-size: 23px; }
+
+      .article-panel p,
+      .article-panel li {
+        font-size: 21px;
+        line-height: 1.55;
+      }
+
+      .meta-row {
+        gap: 7px;
+        margin-bottom: 14px;
+      }
+
+      .pill {
+        min-height: 30px;
+        padding: 3px 10px;
+        font-size: 14px;
+      }
+
+      .content-block {
+        padding: 16px 18px;
+      }
+
+      .section-nav {
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+
+      .section-btn {
+        min-height: 40px;
+        padding: 0 12px;
+        font-size: 18px;
+      }
+
+      .section-index {
+        min-width: 58px;
+        font-size: 18px;
+      }
+    }
+
+    @media (max-width: 1000px) {
+      .stage {
+        grid-template-columns: minmax(190px, 24fr) minmax(0, 76fr);
+      }
+
+      .article-panel h2 { font-size: 30px; }
+
+      .article-panel p,
+      .article-panel li {
+        font-size: 19px;
+      }
+
+      .viewer-toolbar {
+        grid-template-columns: minmax(0, 1fr);
+        align-items: start;
+      }
+
+      .tool-row {
+        justify-content: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="stage">
+    <aside class="left">
+      <header class="brand">
+        <h1>重要文獻報告</h1>
+      </header>
+
+      <section class="flow-panel" aria-label="報告流程">
+        <div class="flow-frame">
+          <img src="flowchart-nine-gpt.png" alt="報告流程：我的前三章、文獻 PDF、作者介紹、摘要、架構、研究方法、研究結果、主題導讀、回扣論文">
+          <button class="flow-node active" type="button" data-mode="myThesis" aria-label="我的前三章"></button>
+          <button class="flow-node" type="button" data-mode="pdf" aria-label="文獻 PDF"></button>
+          <button class="flow-node" type="button" data-mode="author" aria-label="作者介紹"></button>
+          <button class="flow-node" type="button" data-mode="summary" aria-label="摘要"></button>
+          <button class="flow-node" type="button" data-mode="framework" aria-label="架構"></button>
+          <button class="flow-node" type="button" data-mode="method" aria-label="研究方法"></button>
+          <button class="flow-node" type="button" data-mode="results" aria-label="研究結果"></button>
+          <button class="flow-node" type="button" data-mode="sections" aria-label="主題導讀"></button>
+          <button class="flow-node" type="button" data-mode="thesis" aria-label="回扣論文"></button>
+        </div>
+      </section>
+
+      <nav class="doc-switch" aria-label="文獻切換">
+        <button class="doc-btn active" type="button" data-doc="wiseKong">Wise & Kong<span>主選實證期刊</span></button>
+        <button class="doc-btn" type="button" data-doc="wise">Wise 2017<span>理論與方法支援</span></button>
+        <button class="doc-btn" type="button" data-doc="kahneman">Kahneman<span>認知理論支援</span></button>
+      </nav>
+    </aside>
+
+    <section class="right">
+      <header class="viewer-toolbar">
+        <div>
+          <h2 id="viewerHeading"></h2>
+          <p id="viewerSubheading"></p>
+        </div>
+        <div class="tool-row" id="pdfTools">
+          <button class="tool-btn active" type="button" id="fitWidth">適寬</button>
+          <button class="tool-btn" type="button" id="zoomOut">-</button>
+          <input class="zoom-input" id="zoomInput" type="number" min="25" max="500" step="5" inputmode="numeric" aria-label="PDF 縮放比例">
+          <span class="zoom-unit">%</span>
+          <button class="tool-btn" type="button" id="zoomIn">+</button>
+        </div>
+      </header>
+
+      <section class="reader" id="reader"></section>
+    </section>
+  </main>
+
+  <script src="wise_kong_2005_full_sections.js"></script>
+  <script>
+    const modeLabels = {
+      myThesis: { title: "我的前三章", mini: "論文前三章 PDF" },
+      pdf: { title: "文獻 PDF", mini: "本地 PDF" },
+      author: { title: "作者介紹", mini: "作者與文獻背景" },
+      summary: { title: "摘要", mini: "中文摘要" },
+      framework: { title: "架構", mini: "文獻架構" },
+      method: { title: "研究方法", mini: "研究方法" },
+      results: { title: "研究結果", mini: "研究結果" },
+      sections: { title: "主題導讀", mini: "原文主題順序" },
+      thesis: { title: "回扣論文", mini: "論文應用" }
+    };
+
+    const documents = {
+      kahneman: {
+        shortName: "Kahneman",
+        title: "Kahneman (2011)",
+        subtitle: "Thinking, Fast and Slow",
+        file: "kahneman_2011_thinking_fast_and_slow.pdf",
+        meta: ["經典理論文獻", "雙系統思考", "認知心理學"],
+        summary: [
+          "《Thinking, Fast and Slow》是 Kahneman 將長期判斷與決策研究整理成大眾可理解理論架構的重要著作。它不是單一實驗研究，而是整合認知心理學、判斷偏誤、捷思、注意力與決策研究，說明人類心智如何在日常情境中快速形成印象、做出判斷，並在某些時候產生系統性的錯誤。",
+          "本書最核心的概念是 System 1 與 System 2。System 1 快速、自動、直覺，常在沒有明顯意識控制的情況下產生印象、感受與初步答案；System 2 較慢、較費力，需要注意力與心理資源，負責計算、檢查、抑制衝動與審慎推理。Kahneman 強調，多數判斷並不是從完整推理開始，而是先由 System 1 提供直覺答案，再由 System 2 決定是否接受、修正或覆蓋。",
+          "這本文獻的重點不在於把快思說成不好、慢想說成好，而是指出兩者各有功能。快速直覺在熟悉情境中可以非常有效，專家經由大量練習也能形成準確的直覺；但當情境陌生、資訊不足、時間有限或題目容易誘發錯誤線索時，System 1 也可能用捷思取代真正的推理，使人過度相信第一個浮現的答案。",
+          "放在本報告中，這本文獻可以提供判讀 Kahoot! 快速作答的心理學基礎。學生答得快，可能代表概念熟練後的自動化反應，也可能代表受到題目表面線索影響、尚未完整閱讀題意，或只是用直覺猜測。因此，反應速度本身不能直接等同於理解程度，必須與正確性、題目難度、題目內容和學生作答投入一起解釋。",
+          "對本論文而言，Kahneman 的價值在於把 Kahoot! 的即時作答資料轉化成可討論的作答歷程。若學生快速且正確，可能是熟練概念或高流暢度；若快速但錯誤，可能是 System 1 直覺過早下結論；若作答較慢，則可能表示 System 2 介入檢查、推理或排除選項。這使本研究在討論學習成效時，不只是比較分數，而能進一步分析學生在遊戲化評量中的認知運作。"
+        ],
+        framework: [
+          { heading: "第一層：雙系統作為核心理論", body: "整本文獻的基本架構是 System 1 與 System 2。System 1 代表快速、自動、直覺、低努力的心理運作，會持續產生印象、聯想、感覺與初步答案；System 2 則代表較慢、較費力、需要注意力控制的心理運作，負責計算、檢查、抑制衝動與進行較有順序的推理。這一層是報告的核心，因為它提供判讀「快答」與「慢想」的基本分類。" },
+          { heading: "第二層：System 1 的效率與偏誤", body: "Kahneman 並不是把 System 1 描述成錯誤來源，而是指出它同時具有高效率與高風險。System 1 能讓人在熟悉情境中快速辨識線索、形成直覺，也能讓專家在長期練習後做出準確判斷；但它也容易受到認知輕鬆感、聯想、捷思、情緒與可得性線索影響，在資訊不足時過早下結論。這一層可以用來解釋為什麼學生在 Kahoot! 中可能很快答對，也可能很快答錯。" },
+          { heading: "第三層：System 2 的監控與惰性", body: "System 2 的功能是監控與修正 System 1 的直覺答案，但它需要注意力、時間與心理努力，因此不會永遠充分啟動。當任務困難、時間壓力大、動機不足或認知負荷高時，System 2 可能直接接受 System 1 的建議，而沒有進一步檢查。這一層讓報告可以說明：慢想不是自然發生，而是需要條件支持；因此評量情境若過度強調速度，可能會降低學生進行審慎解題的機會。" },
+          { heading: "第四層：由心理歷程回到教育評量", body: "把上述三層放到本論文中，Kahneman 的研究架構可以轉化為一個作答歷程模型：題目呈現後，學生先受到題幹、選項、熟悉度與情境壓力影響，產生 System 1 的快速反應；接著才可能由 System 2 進行閱讀、檢查、推理或修正。最後的作答結果與反應時間，並不只是成績資料，而是可以被解釋為快思與慢想互動後留下的行為紀錄。" }
+        ],
+        method: [
+          "《Thinking, Fast and Slow》不是單一實驗型研究，而是研究整合與理論建構型文獻。Kahneman 以自己與 Tversky 長期合作的判斷與決策研究為基礎，結合認知心理學、社會心理學、行為經濟學與注意力研究，將許多分散的實驗現象整理成雙系統思考的理論框架。",
+          "在證據呈現上，作者大量使用心理學實驗、認知任務與日常案例來說明理論。例如用乘法心算與 Add-1、Add-3 任務說明心理努力；用視覺錯覺說明認知錯覺；用球棒與球問題說明 System 2 的檢查可能失靈；用替代問題說明捷思如何把困難問題轉成容易回答的問題。這些案例的共同功能，是讓讀者親自感受到直覺反應如何快速出現，以及審慎檢查為何需要努力。",
+          "這本文獻的方法特色是將『示範』與『理論說明』結合。Kahneman 不只是報告實驗結果，也常把問題原文呈現給讀者，讓讀者在閱讀過程中經歷自己的直覺反應，再回頭理解為什麼會產生偏誤。這種寫法使理論更適合課堂報告，因為它能把抽象概念轉化成聽眾能立即理解的心理經驗。",
+          "用在本論文中，這本文獻的方法定位是理論基礎，而不是直接提供教學實驗設計。它提供的是一套解釋框架，用來理解 Kahoot! 中時間限制、競賽氛圍、即時回饋與題目熟悉度如何影響學生的作答歷程。換句話說，本研究可以借用 Kahneman 的理論，將學生反應時間與正確性解釋為認知歷程的外顯線索。"
+        ],
+        results: [
+          "第一個重要結果是，人類在多數日常情境中會先依賴快速、自動的 System 1。許多印象、判斷與答案並不是經過完整推理後才產生，而是先以直覺形式浮現。這表示在評量情境中，學生看到題目後的第一個反應，很可能已經受到熟悉度、關鍵字、選項線索或先前經驗影響。",
+          "第二個重要結果是，快速直覺具有雙面性。當情境熟悉、練習充分、回饋明確時，快速反應可能代表熟練與自動化；但當題目需要推理、比較、排除錯誤選項或理解細節時，過快反應也可能代表 System 1 過早下結論。也就是說，快不必然等於錯，但也不必然等於懂。",
+          "第三個重要結果是，System 2 雖然能監控、修正與抑制 System 1，但它需要注意力與心理努力，因此常受時間壓力、認知負荷與動機影響。若學生在 Kahoot! 中只追求速度，或題目時間限制使其來不及檢查，System 2 的修正功能可能尚未充分發揮，作答就已經完成。",
+          "第四個重要結果是，人會用捷思或替代問題處理困難判斷。當原問題太複雜時，System 1 可能改回答一個比較容易的問題，例如『這個選項看起來熟悉嗎』『我剛剛好像看過這個詞嗎』『哪個答案最像平常的正確答案』。這提醒本論文在解釋 Kahoot! 作答時，不能只把快速答題看成學習成效，也要考慮題目線索是否誘發直覺捷徑。",
+          "第五個重要結果是，反應時間與正確性應該被合併解讀。快速且正確可能表示概念已經自動化，也可能是直覺命中；快速且錯誤可能表示未充分啟動 System 2；較慢且正確可能表示學生經過檢查與推理；較慢且錯誤則可能代表概念仍有困難。這讓本論文能從單純成績比較，進一步討論學生作答歷程。"
+        ],
+        sections: [
+          {
+                    "label": "Introduction",
+                    "english": "Every author, I suppose, has in mind a setting in which readers of his or her\nwork  could  benefit  from  having  read  it.  Mine  is  the  proverbial  office\nwatercooler, where opinions are shared and gossip is exchanged. I hope\nto  enrich  the  vocabulary  that  people  use  when  they  talk  about  the\njudgments  and  choices  of  others,  the  company’s  new  policies,  or  a\ncolleague’s  investment  decisions.  Why  be  concerned  with  gossip?\nBecause it is much easier, as well as far more enjoyable, to identify and\nlabel the mistakes of others than to recognize our own. Questioning what\nwe believe and want is difficult at the best of times, and especially difficult\nwhen we most need to do it, but we can benefit from the informed opinions\nof others. Many of us spontaneously anticipate how friends and colleagues\nwill  evaluate  our  choices;  the  quality  and  content  of  these  anticipated\njudgments  therefore  matters.  The  expectation  of  intelligent  gossip  is  a\npowerful  motive  for  serious  self-criticism,  more  powerful  than  New  Year\nresolutions to improve one’s decision making at work and at home.\n\nTo be a good diagnostician, a physician needs to acquire a large set of\nlabels  for  diseases,  each  of  which  binds  an  idea  of  the  illness  and  its\nsymptoms, possible antecedents and causes, possible developments and\nconsequences, and possible interventions to cure or mitigate the illness.\nLearning medicine consists in part of learning the language of medicine. A\ndeeper  understanding  of  judgments  and  choices  also  requires  a  richer\nvocabulary than is available in everyday language. The hope for informed\ngossip  is  that  there  are  distinctive  patterns  in  the  errors  people  make.\nSystematic  errors  are  known  as  biases,  and  they  recur  predictably  in\nparticular  circumstances.  When  the  handsome  and  confident  speaker\nbounds onto the stage, for example, you can anticipate that the audience\nwill judge his comments more favorably than he deserves. The availability\nof  a  diagnostic  label  for  this  bias—the  halo  effect—makes  it  easier  to\nanticipate, recognize, and understand.\n\nWhen  you  are  asked  what  you  are  thinking  about,  you  can  normally\nanswer.  You  believe  you  know  what  goes  on  in  your  mind,  which  often\nconsists of one conscious thought leading in an orderly way to another. But\nthat is not the only way the mind works, nor indeed is that the typical way.\nMost impressions and thoughts arise in your conscious experience without\nyour knowing how they got there. You cannot tracryd>e how you came to\nthe  belief  that  there  is  a  lamp  on  the  desk  in  front  of  you,  or  how  you\ndetected a hint of irritation in your spouse’s voice on the telephone, or how\n\nyou managed to avoid a threat on the road before you became consciously\naware  of  it.  The  mental  work  that  produces  impressions,  intuitions,  and\nmany decisions goes on in silence in our mind.\n\nMuch of the discussion in this book is about biases of intuition. However,\nthe focus on error does not denigrate human intelligence, any more than\nthe attention to diseases in medical texts denies good health. Most of us\nare healthy most of the time, and most of our judgments and actions are\nappropriate most of the time. As we navigate our lives, we normally allow\nourselves to be guided by impressions and feelings, and the confidence\nwe have in our intuitive beliefs and preferences is usually justified. But not\nalways. We are often confident even when we are wrong, and an objective\nobserver is more likely to detect our errors than we are.\n\nSo this is my aim for watercooler conversations: improve the ability to\nidentify  and  understand  errors  of  judgment  and  choice,  in  others  and\neventually in ourselves, by providing a richer and more precise language to\ndiscuss them. In at least some cases, an accurate diagnosis may suggest\nan intervention to limit the damage that bad judgments and choices often\ncause.",
+                    "translation": "在導論中，Kahneman 先說明本書不是要責備人類思考不理性，而是要提供一套可以討論判斷錯誤的語言。他把理想讀者想像成在日常對話中討論別人決策的人，因為我們通常比較容易看出他人的錯誤，卻很難檢查自己的信念與選擇。這一段的重點是：如果我們能替常見的判斷偏誤命名，就比較能預測它、辨認它，並在重要情境中降低錯誤造成的傷害。",
+                    "summary": "本書的目的不是介紹名詞，而是建立能談論判斷錯誤與決策偏誤的語言。"
+          },
+          {
+                    "label": "Origins",
+                    "english": "This  book  presents  my  current  understanding  of  judgment  and  decision\nmaking,  which  has  been  shaped  by  psychological  discoveries  of  recent\ndecades. However, I trace the central ideas to the lucky day in 1969 when I\nasked a colleague to speak as a guest to a seminar I was teaching in the\nDepartment of Psychology at the Hebrew University of Jerusalem. Amos\nTversky  was  considered  a  rising  star  in  the  field  of  decision  research—\nindeed, in anything he did—so I knew we would have an interesting time.\nMany people who knew Amos thought he was the most intelligent person\nthey had ever met. He was brilliant, voluble, and charismatic. He was also\nblessed with a perfect memory for jokes and an exceptional ability to use\nthem to make a point. There was never a dull moment when Amos was\naround. He was then thirty-two; I was thirty-five.\n\nAmos  told  the  class  about  an  ongoing  program  of  research  at  the\nUniversity  of  Michigan  that  sought  to  answer  this  question:  Are  people\ngood  intuitive  statisticians?  We  already  knew  that  people  are  good\nintuitive grammarians: at age four a child effortlessly conforms to the rules\nof grammar as she speaks, although she has no idea that such rules exist.\nDo people have a similar intuitive feel for the basic principles of statistics?\nAmos reported that the answer was a qualified yes. We had a lively debate\nin  the  seminar  and  ultimately  concluded  that  a  qualified  no  was  a  better\n\nanswer.\n\nAmos and I enjoyed the exchange and concluded that intuitive statistics\nwas an interesting topic and that it would be fun to explore it together. That\nFriday we met for lunch at Café Rimon, the favorite hangout of bohemians\nand  professors  in  Jerusalem,  and  planned  a  study  of  the  statistical\nintuitions of sophisticated researchers. We had concluded in the seminar\nthat  our  own  intuitions  were  deficient.  In  spite  of  years  of  teaching  and\nusing statistics, we had not developed an intuitive sense of the reliability of\nstatistical  results  observed  in  small  samples.  Our  subjective  judgments\nwere biased: we were far too willing to believe research findings based on\ninadequate evidence and prone to collect too few observations in our own\nresearch. The goal of our study was to examine whether other researchers\nsuffered from the same affliction.\n\nWe  prepared  a  survey  that  included  realistic  scenarios  of  statistical\nissues that arise in research. Amos collected the responses of a group of\nexpert  participants  in  a  meeting  of  the  Society  of  Mathematical\nPsychology, including the authors of two statistical textbooks. As expected,\nwe  found  that  our  expert  colleagues,  like  us,  greatly  exaggerated  the\nlikelihood  that  the  original  result  of  an  experiment  would  be  successfully\nreplicated even with a small sample. They also gave very poor advice to a\nfictitious graduate student about the number of observations she needed\nto collect. Even statisticians were not good intuitive statisticians.\n\nWhile  writing  the  article  that  reported  these  findings,  Amos  and  I\ndiscovered  that  we  enjoyed  working  together.  Amos  was  always  very\nfunny, and in his presence I became funny as well, so we spent hours of\nsolid  work  in  continuous  amusement.  The  pleasure  we  found  in  working\ntogether  made  us  exceptionally  patient;  it  is  much  easier  to  strive  for\nperfection  when  you  are  never  bored.  Perhaps  most  important,  we\nchecked our critical weapons at the door. Both Amos and I were critical\nand  argumentative,  he  even  more  than  I,  but  during  the  years  of  our\ncollaboration  neither  of  us  ever  rejected  out  of  hand  anything  the  other\nsaid.  Indeed,  one  of  the  great  joys  I  found  in  the  collaboration  was  that\nAmos frequently saw the point of my vague ideas much more clearly than I\ndid. Amos was the more logical thinker, with an orientation to theory and\nan  unfailing  sense  of  direction.  I  was  more  intuitive  and  rooted  in  the\npsychology of perception, from which we borrowed many ideas. We were\nsufficiently similar to understand each other easily, and sufficiently different\nto surprise each other. We developed a routine in which we spent much of\nour working days together, often on long walks. For the next fourteen years\nour collaboration was the focus of our lives, and the work we did together\nduring those years was the best either of us ever did.\n\nWe quickly adopted a practice that we maintained for many years. Our\n\nresearch  was  a  conversation,  in  which  we  invented  questions  and  jointly\nexamined  our  intuitive  answers.  Each  question  was  a  small  experiment,\nand  we  carried  out  many  experiments  in  a  single  day.  We  were  not\nseriously  looking  for  the  correct  answer  to  the  statistical  questions  we\nposed. Our aim was to identify and analyze the intuitive answer, the first\none that came to mind, the one we were tempted to make even when we\nknew  it  to  be  wrong.  We  believed—correctly,  as  it  happened—that  any\nintuition that the two of us shared would be shared by many other people\nas well, and that it would be easy to demonstrate its effects on judgments.\n\nWe once discovered with great delight that we had identical silly ideas\nabout the future professions of several toddlers we both knew. We could\nidentify  the  argumentative  three-year-old  lawyer,  the  nerdy  professor,  the\nempathetic  and  mildly\nthese\npredictions  were  absurd,  but  we  still  found  them  appealing.  It  was  also\nclear that our intuitions were governed by the resemblance of each child to\nthe  cultural  stereotype  of  a  profession.  The  amusing  exercise  helped  us\ndevelop a theory that was emerging in our minds at the time, about the role\nof  resemblance  in  predictions.  We  went  on  to  test  and  elaborate  that\ntheory in dozens of experiments, as in the following example.\n\nintrusive  psychotherapist.  Of  course\n\nAs  you  consider  the  next  question,  please  assume  that  Steve  was\n\nselected at random from a representative sample:\n\nAn  individual  has  been  described  by  a  neighbor  as  follows:\n“Steve is very shy and withdrawn, invariably helpful but with little\ninterest in people or in the world of reality. A meek and tidy soul,\nhe has a need for order and structurut and stre, and a passion for\ndetail.” Is Steve more likely to be a librarian or a farmer?\n\nrelevant\n\nThe resemblance of Steve’s personality to that of a stereotypical librarian\nstrikes  everyone\nstatistical\nimmediately,  but  equally\nconsiderations  are  almost  always  ignored.  Did  it  occur  to  you  that  there\nare  more  than  20  male  farmers  for  each  male  librarian  in  the  United\nStates? Because there are so many more farmers, it is almost certain that\nmore  “meek  and  tidy”  souls  will  be  found  on  tractors  than  at  library\ninformation desks. However, we found that participants in our experiments\nignored the relevant statistical facts and relied exclusively on resemblance.\nWe  proposed  that  they  used  resemblance  as  a  simplifying  heuristic\n(roughly, a rule of thumb) to make a difficult judgment. The reliance on the\nheuristic  caused  predictable  biases\ntheir\npredictions.\n\n(systematic  errors)\n\nin\n\nOn another occasion, Amos and I wondered about the rate of divorce\namong professors in our university. We noticed that the question triggered\n\na search of memory for divorced professors we knew or knew about, and\nthat  we  judged  the  size  of  categories  by  the  ease  with  which  instances\ncame to mind. We called this reliance on the ease of memory search the\navailability heuristic. In one of our studies, we asked participants to answer\na simple question about words in a typical English text:\n\nConsider the letter K.\nIs K more likely to appear as the first letter in a word OR as the\nthird letter?\n\nAs any Scrabble player knows, it is much easier to come up with words\nthat  begin  with  a  particular  letter  than  to  find  words  that  have  the  same\nletter in the third position. This is true for every letter of the alphabet. We\ntherefore  expected  respondents  to  exaggerate  the  frequency  of  letters\nappearing in the first position—even those letters (such as K, L, N, R, V)\nwhich  in  fact  occur  more  frequently  in  the  third  position.  Here  again,  the\nreliance  on  a  heuristic  produces  a  predictable  bias  in  judgments.  For\nexample, I recently came to doubt my long-held impression that adultery is\nmore common among politicians than among physicians or lawyers. I had\neven  come  up  with  explanations  for  that  “fact,”  including  the  aphrodisiac\neffect  of  power  and  the  temptations  of  life  away  from  home.  I  eventually\nrealized that the transgressions of politicians are much more likely to be\nreported  than  the  transgressions  of  lawyers  and  doctors.  My  intuitive\nimpression could be due entirely to journalists’ choices of topics and to my\nreliance on the availability heuristic.\n\nAmos  and  I  spent  several  years  studying  and  documenting  biases  of\nintuitive  thinking  in  various  tasks—assigning  probabilities  to  events,\nforecasting the future, assessing hypotheses, and estimating frequencies.\nIn  the  fifth  year  of  our  collaboration,  we  presented  our  main  findings  in\nScience magazine, a publication read by scholars in many disciplines. The\narticle  (which  is  reproduced  in  full  at  the  end  of  this  book)  was  titled\n“Judgment  Under  Uncertainty:  Heuristics  and  Biases.”  It  described  the\nsimplifying shortcuts of intuitive thinking and explained some 20 biases as\nmanifestations of these heuristics—and also as demonstrations of the role\nof heuristics in judgment.\n\nHistorians of science have often noted that at any given time scholars in\na  particular  field  tend  to  share  basic  re  share  assumptions  about  their\nsubject. Social scientists are no exception; they rely on a view of human\nnature  that  provides  the  background  of  most  discussions  of  specific\nbehaviors but is rarely questioned. Social scientists in the 1970s broadly\naccepted  two  ideas  about  human  nature.  First,  people  are  generally\n\nrational,  and  their  thinking  is  normally  sound.  Second,  emotions  such  as\nfear, affection, and hatred explain most of the occasions on which people\ndepart  from  rationality.  Our  article  challenged  both  assumptions  without\ndiscussing them directly. We documented systematic errors in the thinking\nof  normal  people,  and  we  traced  these  errors  to  the  design  of  the\nmachinery of cognition rather than to the corruption of thought by emotion.\n\nOur article attracted much more attention than we had expected, and it\nremains one of the most highly cited works in social science (more than\nthree  hundred  scholarly  articles  referred  to  it  in  2010).  Scholars  in  other\ndisciplines  found  it  useful,  and  the  ideas  of  heuristics  and  biases  have\nbeen used productively in many fields, including medical diagnosis, legal\njudgment, intelligence analysis, philosophy, finance, statistics, and military\nstrategy.\n\nFor example, students of policy have noted that the availability heuristic\nhelps explain why some issues are highly salient in the public’s mind while\nothers  are  neglected.  People  tend  to  assess  the  relative  importance  of\nissues by the ease with which they are retrieved from memory—and this is\nlargely  determined  by  the  extent  of  coverage  in  the  media.  Frequently\nmentioned  topics  populate  the  mind  even  as  others  slip  away  from\nawareness. In turn, what the media choose to report corresponds to their\nview  of  what  is  currently  on  the  public’s  mind.  It  is  no  accident  that\nauthoritarian  regimes  exert  substantial  pressure  on  independent  media.\nBecause public interest is most easily aroused by dramatic events and by\ncelebrities, media feeding frenzies are common. For several weeks after\nMichael Jackson’s death, for example, it was virtually impossible to find a\ntelevision  channel  reporting  on  another  topic.  In  contrast,  there  is  little\ncoverage of critical but unexciting issues that provide less drama, such as\ndeclining educational standards or overinvestment of medical resources in\nthe last year of life. (As I write this, I notice that my choice of “little-covered”\nexamples was guided by availability. The topics I chose as examples are\nmentioned  often;  equally  important  issues  that  are  less  available  did  not\ncome to my mind.)\n\nWe  did  not  fully  realize  it  at  the  time,  but  a  key  reason  for  the  broad\nappeal  of  “heuristics  and  biases”  outside  psychology  was  an  incidental\nfeature of our work: we almost always included in our articles the full text of\nthe  questions  we  had  asked  ourselves  and  our  respondents.  These\nquestions  served  as  demonstrations  for  the  reader,  allowing  him  to\nrecognize how his own thinking was tripped up by cognitive biases. I hope\nyou  had  such  an  experience  as  you  read  the  question  about  Steve  the\nlibrarian,  which  was  intended  to  help  you  appreciate  the  power  of\nresemblance as a cue to probability and to see how easy it is to ignore\nrelevant statistical facts.\n\nThe use of demonstrations provided scholars from diverse disciplines—\nnotably philosophers and economists—an unusual opportunity to observe\npossible  flaws  in  their  own  thinking.  Having  seen  themselves  fail,  they\nbecame more likely to question the dogmatic assumption, prevalent at the\ntime,  that  the  human  mind  is  rational  and  logical.  The  choice  of  method\nwas  crucial:  if  we  had  reported  results  of  only  conventional  experiments,\nthe  article  would  have  been  less  noteworthy  and  less  memorable.\nFurthermore, skeptical readers would have distanced themselves from the\nresults by attributing judgment errors to the familiar l the famifecklessness\nof  undergraduates,  the  typical  participants  in  psychological  studies.  Of\ncourse,  we  did  not  choose  demonstrations  over  standard  experiments\nbecause  we  wanted  to  influence  philosophers  and  economists.  We\npreferred demonstrations because they were more fun, and we were lucky\nin our choice of method as well as in many other ways. A recurrent theme\nof this book is that luck plays a large role in every story of success; it is\nalmost always easy to identify a small change in the story that would have\nturned a remarkable achievement into a mediocre outcome. Our story was\nno exception.\n\nThe  reaction  to  our  work  was  not  uniformly  positive.  In  particular,  our\nfocus on biases was criticized as suggesting an unfairly negative view of\nthe mind. As expected in normal science, some investigators refined our\nideas and others offered plausible alternatives. By and large, though, the\nidea that our minds are susceptible to systematic errors is now generally\naccepted. Our research on judgment had far more effect on social science\nthan we thought possible when we were working on it.\n\nImmediately  after  completing  our  review  of  judgment,  we  switched  our\nattention to decision making under uncertainty. Our goal was to develop a\npsychological  theory  of  how  people  make  decisions  about  simple\ngambles. For example: Would you accept a bet on the toss of a coin where\nyou  win  $130  if  the  coin  shows  heads  and  lose  $100  if  it  shows  tails?\nThese  elementary  choices  had  long  been  used  to  examine  broad\nquestions about decision making, such as the relative weight that people\nassign  to  sure  things  and  to  uncertain  outcomes.  Our  method  did  not\nchange: we spent many days making up choice problems and examining\nwhether  our  intuitive  preferences  conformed  to  the  logic  of  choice.  Here\nagain,  as  in  judgment,  we  observed  systematic  biases  in  our  own\ndecisions,  intuitive  preferences  that  consistently  violated  the  rules  of\nrational  choice.  Five  years  after  the Science  article,  we  published\n“Prospect Theory: An Analysis of Decision Under Risk,” a theory of choice\nthat is by some counts more influential than our work on judgment, and is\none of the foundations of behavioral economics.\n\nUntil geographical separation made it too difficult to go on, Amos and I\nenjoyed the extraordinary good fortune of a shared mind that was superior\nto our individual minds and of a relationship that made our work fun as well\nas productive. Our collaboration on judgment and decision making was the\nreason for the Nobel Prize that I received in 2002, which Amos would have\nshared had he not died, aged fifty-nine, in 1996.",
+                    "translation": "這個主題回到 Kahneman 與 Amos Tversky 合作的起點。兩人最初關注的是：人是否像會直覺使用文法一樣，也能直覺地掌握統計原理。他們發現，即使是受過訓練的研究者，也常過度相信小樣本研究結果，低估統計不穩定性。這說明直覺判斷不是只有一般人才會出錯，專家在熟悉領域中也可能受到相同的心理捷徑影響。這一節建立了本書的研究根源：偏誤不是零散例外，而是能被實驗與理論反覆描述的系統性現象。",
+                    "summary": "雙系統與偏誤研究不是單一觀察，而是長期判斷與決策研究的成果。"
+          },
+          {
+                    "label": "Where we are now",
+                    "english": "This book is not intended as an exposition of the early research that Amos\nand I conducted together, a task that has been ably carried out by many\nauthors over the years. My main aim here is to present a view of how the\nmind  works  that  draws  on  recent  developments  in  cognitive  and  social\npsychology.  One  of  the  more  important  developments  is  that  we  now\nunderstand the marvels as well as the flaws of intuitive thought.\n\nAmos  and  I  did  not  address  accurate  intuitions  beyond  the  casual\nstatement that judgment heuristics “are quite useful, but sometimes lead to\nsevere and systematic errors.” We focused on biases, both because we\nfound  them  interesting  in  their  own  right  and  because  they  provided\nevidence for the heuristics of judgment. We did not ask ourselves whether\nall intuitive judgments under uncertainty are produced by the heuristics we\nstudied; it is now clear that they are not. In particular, the accurate intuitions\nof experts are better explained by the effects of prolonged practice than by\nheuristics.  We  can  now  draw  a  richer  andigha  riche  more  balanced\npicture,  in  which  skill  and  heuristics  are  alternative  sources  of  intuitive\njudgments and choices.\n\nThe psychologist Gary Klein tells the story of a team of firefighters that\nentered a house in which the kitchen was on fire. Soon after they started\nhosing down the kitchen, the commander heard himself shout, “Let’s get\nout of here!” without realizing why. The floor collapsed almost immediately\nafter the firefighters escaped. Only after the fact did the commander realize\nthat the fire had been unusually quiet and that his ears had been unusually\nhot. Together, these impressions prompted what he called a “sixth sense\nof danger.” He had no idea what was wrong, but he knew something was\nwrong. It turned out that the heart of the fire had not been in the kitchen but\nin the basement beneath where the men had stood.\n\nWe have all heard such stories of expert intuition: the chess master who\nwalks past a street game and announces “White mates in three” without\nstopping, or the physician who makes a complex diagnosis after a single\nglance  at  a  patient.  Expert  intuition  strikes  us  as  magical,  but  it  is  not.\nIndeed, each of us performs feats of intuitive expertise many times each\n\nday. Most of us are pitch-perfect in detecting anger in the first word of a\ntelephone call, recognize as we enter a room that we were the subject of\nthe conversation, and quickly react to subtle signs that the driver of the car\nin the next lane is dangerous. Our everyday intuitive abilities are no less\nmarvelous  than  the  striking  insights  of  an  experienced  firefighter  or\nphysician—only more common.\n\nThe  psychology  of  accurate  intuition  involves  no  magic.  Perhaps  the\nbest short statement of it is by the great Herbert Simon, who studied chess\nmasters and showed that after thousands of hours of practice they come to\nsee the pieces on the board differently from the rest of us. You can feel\nSimon’s  impatience  with  the  mythologizing  of  expert  intuition  when  he\nwrites:  “The  situation  has  provided  a  cue;  this  cue  has  given  the  expert\naccess to information stored in memory, and the information provides the\nanswer. Intuition is nothing more and nothing less than recognition.”\n\nWe  are  not  surprised  when  a  two-year-old  looks  at  a  dog  and  says\n“doggie!”  because  we  are  used  to  the  miracle  of  children  learning  to\nrecognize  and  name  things.  Simon’s  point  is  that  the  miracles  of  expert\nintuition  have  the  same  character.  Valid  intuitions  develop  when  experts\nhave learned to recognize familiar elements in a new situation and to act in\na manner that is appropriate to it. Good intuitive judgments come to mind\nwith the same immediacy as “doggie!”\n\nUnfortunately,  professionals’  intuitions  do  not  all  arise  from  true\nexpertise. Many years ago I visited the chief investment officer of a large\nfinancial firm, who told me that he had just invested some tens of millions of\ndollars  in  the  stock  of  Ford  Motor  Company.  When  I  asked  how  he  had\nmade that decision, he replied that he had recently attended an automobile\nshow and had been impressed. “Boy, do they know how to make a car!”\nwas his explanation. He made it very clear that he trusted his gut feeling\nand was satisfied with himself and with his decision. I found it remarkable\nthat he had apparently not considered the one question that an economist\nwould  call  relevant:  Is  Ford  stock  currently  underpriced?  Instead,  he  had\nlistened  to  his  intuition;  he  liked  the  cars,  he  liked  the  company,  and  he\nliked the idea of owning its stock. From what we know about the accuracy\nof stock picking, it is reasonable to believe that he did not know what he\nwas doing.\n\nThe specific heuristics that Amos and I studied proviheitudied de little\nhelp in understanding how the executive came to invest in Ford stock, but a\nbroader conception of heuristics now exists, which offers a good account.\nAn  important  advance  is  that  emotion  now  looms  much  larger  in  our\nunderstanding  of  intuitive  judgments  and  choices  than  it  did  in  the  past.\nThe executive’s decision would today be described as an example of the\naffect  heuristic,  where  judgments  and  decisions  are  guided  directly  by\n\nfeelings of liking and disliking, with little deliberation or reasoning.\n\nWhen confronted with a problem—choosing a chess move or deciding\nwhether  to  invest  in  a  stock—the  machinery  of  intuitive  thought  does  the\nbest it can. If the individual has relevant expertise, she will recognize the\nsituation, and the intuitive solution that comes to her mind is likely to be\ncorrect.  This  is  what  happens  when  a  chess  master  looks  at  a  complex\nposition: the few moves that immediately occur to him are all strong. When\nthe question is difficult and a skilled solution is not available, intuition still\nhas a shot: an answer may come to mind quickly—but it is not an answer\nto  the  original  question.  The  question  that  the  executive  faced  (should  I\ninvest in Ford stock?) was difficult, but the answer to an easier and related\nquestion (do I like Ford cars?) came readily to his mind and determined\nhis  choice.  This  is  the  essence  of  intuitive  heuristics:  when  faced  with  a\ndifficult question, we often answer an easier one instead, usually without\nnoticing the substitution.\n\nThe  spontaneous  search  for  an  intuitive  solution  sometimes  fails—\nneither an expert solution nor a heuristic answer comes to mind. In such\ncases we often find ourselves switching to a slower, more deliberate and\neffortful form of thinking. This is the slow thinking of the title. Fast thinking\nincludes both variants of intuitive thought—the expert and the heuristic—as\nwell as the entirely automatic mental activities of perception and memory,\nthe  operations  that  enable  you  to  know  there  is  a  lamp  on  your  desk  or\nretrieve the name of the capital of Russia.\n\nThe  distinction  between  fast  and  slow  thinking  has  been  explored  by\nmany  psychologists  over  the  last  twenty-five  years.  For  reasons  that  I\nexplain more fully in the next chapter, I describe mental life by the metaphor\nof two agents, called System 1 and System 2, which respectively produce\nfast  and  slow  thinking.  I  speak  of  the  features  of  intuitive  and  deliberate\nthought  as  if  they  were  traits  and  dispositions  of  two  characters  in  your\nmind. In the picture that emerges from recent research, the intuitive System\n1  is  more  influential  than  your  experience  tells  you,  and  it  is  the  secret\nauthor of many of the choices and judgments you make. Most of this book\nis  about  the  workings  of  System  1  and  the  mutual  influences  between  it\nand System 2.",
+                    "translation": "Kahneman 說明，早期的捷思與偏誤研究主要集中在直覺錯誤，但他後來更清楚地看見直覺也可能非常準確。當人處在有規律、可學習，而且能得到快速明確回饋的環境中，長期練習會讓直覺判斷變得可靠，例如消防員、棋手或醫師能迅速辨識熟悉情境。相反地，在缺乏穩定規律或回饋不足的情境中，直覺就比較容易受到捷思、情緒與片面線索影響。",
+                    "summary": "偏誤不是個人粗心，而是人類認知系統常見的運作結果。"
+          },
+          {
+                    "label": "What Comes Next",
+                    "english": "The book is divided into five parts. Part 1 presents the basic elements of a\ntwo-systems approach to judgment and choice. It elaborates the distinction\nbetween  the  automatic  operations  of  System  1  and  the  controlled\noperations of System 2, and shows how associative memory, the core of\n\nSystem 1, continually constructs a coherent interpretation of what is going\non in our world at any instant. I attempt to give a sense of the complexity\nand  richness  of  the  automatic  and  often  unconscious  processes  that\nunderlie intuitive thinking, and of how these automatic processes explain\nthe heuristics of judgment. A goal is to introduce a language for thinking\nand talking about the mind.\n\nPart  2  updates  the  study  of  judgment  heuristics  and  explores  a  major\npuzzle:  Why  is  it  so  difficult  for  us  to  think  statistically?  We  easily  think\nassociativelm  1associay,  we  think  metaphorically,  we  think  causally,  but\nstatistics requires thinking about many things at once, which is something\nthat System 1 is not designed to do.\n\nThe difficulties of statistical thinking contribute to the main theme of Part\n3,  which  describes  a  puzzling  limitation  of  our  mind:  our  excessive\nconfidence  in  what  we  believe  we  know,  and  our  apparent  inability  to\nacknowledge  the  full  extent  of  our  ignorance  and  the  uncertainty  of  the\nworld we live in. We are prone to overestimate how much we understand\nabout  the  world  and  to  underestimate  the  role  of  chance  in  events.\nOverconfidence is fed by the illusory certainty of hindsight. My views on this\ntopic  have  been  influenced  by  Nassim  Taleb,  the  author  of The  Black\nSwan.  I  hope  for  watercooler  conversations  that  intelligently  explore  the\nlessons  that  can  be  learned  from  the  past  while  resisting  the  lure  of\nhindsight and the illusion of certainty.\n\nThe focus of part 4 is a conversation with the discipline of economics on\nthe  nature  of  decision  making  and  on  the  assumption  that  economic\nagents  are  rational.  This  section  of  the  book  provides  a  current  view,\ninformed by the two-system model, of the key concepts of prospect theory,\nthe  model  of  choice  that  Amos  and  I  published  in  1979.  Subsequent\nchapters address several ways human choices deviate from the rules of\nrationality.  I  deal  with  the  unfortunate  tendency  to  treat  problems  in\nisolation,  and  with  framing  effects,  where  decisions  are  shaped  by\ninconsequential  features  of  choice  problems.  These  observations,  which\nare  readily  explained  by  the  features  of  System  1,  present  a  deep\nchallenge to the rationality assumption favored in standard economics.\n\nPart  5  describes  recent  research  that  has  introduced  a  distinction\nbetween two selves, the experiencing self and the remembering self, which\ndo not have the same interests. For example, we can expose people to\ntwo  painful  experiences.  One  of  these  experiences  is  strictly  worse  than\nthe other, because it is longer. But the automatic formation of memories—\na  feature  of  System  1—has  its  rules,  which  we  can  exploit  so  that  the\nworse episode leaves a better memory. When people later choose which\nepisode  to  repeat,  they  are,  naturally,  guided  by  their  remembering  self\n\nand expose themselves (their experiencing self) to unnecessary pain. The\ndistinction  between  two  selves  is  applied  to  the  measurement  of  well-\nbeing, where we find again that what makes the experiencing self happy is\nnot quite the same as what satisfies the remembering self. How two selves\nwithin a single body can pursue happiness raises some difficult questions,\nboth  for  individuals  and  for  societies  that  view  the  well-being  of  the\npopulation as a policy objective.\n\nA concluding chapter explores, in reverse order, the implications of three\ndistinctions  drawn  in  the  book:  between  the  experiencing  and  the\nremembering  selves,  between  the  conception  of  agents  in  classical\neconomics and in behavioral economics (which borrows from psychology),\nand between the automatic System 1 and the effortful System 2. I return to\nthe  virtues  of  educating  gossip  and  to  what  organizations  might  do  to\nimprove  the  quality  of  judgments  and  decisions  that  are  made  on  their\nbehalf.\n\nTwo  articles  I  wrote  with Amos  are  reproduced  as  appendixes  to  the\nbook. The first is the review of judgment under uncertainty that I described\nearlier.  The  second,  published  in  1984,  summarizes  prospect  theory  as\nwell as our studies of framing effects. The articles present the contributions\nthat  were  cited  by  the  Nobel  committee—and  you  may  be  surprised  by\nhow simple they are. Reading them will give you a sense of how much we\nknew a long time ago, and also of how much we have learned in recent\ndecades.",
+                    "translation": "Kahneman 說明本書分成五個部分。第一部分介紹雙系統思考的基本元素，特別是 System 1 的自動運作與 System 2 的受控運作之間的差異；第二部分討論捷思與偏誤；第三部分說明人們對自己判斷的過度自信；第四部分轉向選擇與決策；第五部分則討論經驗自我與記憶自我。這些部分共同構成一個關於判斷、選擇與主觀經驗的整體架構。",
+                    "summary": "本書先建立雙系統架構，再依序討論偏誤、過度自信、選擇與自我經驗。"
+          },
+          {
+                    "label": "The Characters of the Story",
+                    "english": "To observe your mind in automatic mode, glance at the image below.\n\nFigure 1\n\nYour  experience  as  you  look  at  the  woman’s  face  seamlessly  combines\nwhat we normally call seeing and intuitive thinking. As surely and quickly as\nyou  saw  that  the  young  woman’s  hair  is  dark,  you  knew  she  is  angry.\nFurthermore, what you saw extended into the future. You sensed that this\nwoman is about to say some very unkind words, probably in a loud and\nstrident voice. A premonition of what she was going to do next came to\nmind automatically and effortlessly. You did not intend to assess her mood\nor to anticipate what she might do, and your reaction to the picture did not\nhave  the  feel  of  something  you  did.  It  just  happened  to  you.  It  was  an\ninstance of fast thinking.\n\nNow look at the following problem:\n\n17 × 24\n\nYou knew immediately that this is a multiplication problem, and probably\nknew that you could solve it, with paper and pencil, if not without. You also\nhad some vague intuitive knowledge of the range of possible results. You\nwould  be  quick  to  recognize  that  both  12,609  and  123  are  implausible.\nWithout spending some time on the problem, however, you would not be\n\ncertain that the answer is not 568. A precise solution did not come to mind,\nand  you  felt  that  you  could  choose  whether  or  not  to  engage  in  the\ncomputation.  If  you  have  not  done  so  yet,  you  should  attempt  the\nmultiplication problem now, completing at least part of it.\n\nYou experienced slow thinking as you proceeded through a sequence of\nsteps.  You  first  retrieved  from  memory  the  cognitive  program  for\nmultiplication that you learned in school, then you implemented it. Carrying\nout  the  computation  was  a  strain.  You  felt  the  burden  of  holding  much\nmaterial in memory, as you needed to keep track of where you were and of\nwhere  you  were  going,  while  holding  on  to  the  intermediate  result.  The\nprocess was mental work: deliberate, effortful, and orderly—a prototype of\nslow  thinking.  The  computation  was  not  only  an  event  in  your  mind;  your\nbody  was  also  involved.  Your  muscles  tensed  up,  your  blood  pressure\nrose, and your heart rate increased. Someone looking closely at your eyes\nwhile  you  tackled  this  problem  would  have  seen  your  pupils  dilate.  Your\npupils contracted back to normal size as soon as you ended your work—\nwhen you found the answer (which is 408, by the way) or when you gave\nup.",
+                    "translation": "Kahneman 用兩個簡單情境帶出快思與慢想。當人看到生氣女性的表情時，幾乎立刻就能理解她的情緒與可能的行動；但當人要計算 17 乘以 24 時，就必須停下來、集中注意力、一步一步處理。這個對比顯示，人的思考不是單一速度與單一模式：有些反應會自動浮現，有些反應則需要刻意維持與投入努力。",
+                    "summary": "把理論具體化，方便說明衝突、錯誤與控制。"
+          },
+          {
+                    "label": "Two Systems",
+                    "english": "Psychologists  have  been  intensely  interested  for  several  decades  in  the\ntwo modagee fi Pn=\"cees of thinking evoked by the picture of the angry\nwoman and by the multiplication problem, and have offered many labels for\nthem.  I  adopt  terms  originally  proposed  by  the  psychologists  Keith\nStanovich  and  Richard  West,  and  will  refer  to  two  systems  in  the  mind,\nSystem 1 and System 2.\n\nSystem 1 operates automatically and quickly, with little or no effort\nand no sense of voluntary control.\nSystem  2  allocates  attention  to  the  effortful  mental  activities  that\ndemand  it,  including  complex  computations.  The  operations  of\nSystem  2  are  often  associated  with  the  subjective  experience  of\nagency, choice, and concentration.\n\nThe labels of System 1 and System 2 are widely used in psychology, but I\ngo further than most in this book, which you can read as a psychodrama\nwith two characters.\n\nWhen we think of ourselves, we identify with System 2, the conscious,\n\nreasoning self that has beliefs, makes choices, and decides what to think\nabout and what to do. Although System 2 believes itself to be where the\naction  is,  the  automatic  System  1  is  the  hero  of  the  book.  I  describe\nSystem 1 as effortlessly originating impressions and feelings that are the\nmain sources of the explicit beliefs and deliberate choices of System 2.\nThe  automatic  operations  of  System  1  generate  surprisingly  complex\npatterns of ideas, but only the slower System 2 can construct thoughts in an\norderly series of steps. I also describe circumstances in which System 2\ntakes  over,  overruling  the  freewheeling  impulses  and  associations  of\nSystem 1. You will be invited to think of the two systems as agents with\ntheir individual abilities, limitations, and functions.\n\nIn rough order of complexity, here are some examples of the automatic\n\nactivities that are attributed to System 1:\n\nDetect that one object is more distant than another.\nOrient to the source of a sudden sound.\nComplete the phrase “bread and…”\nMake a “disgust face” when shown a horrible picture.\nDetect hostility in a voice.\nAnswer to 2 + 2 = ?\nRead words on large billboards.\nDrive a car on an empty road.\nFind a strong move in chess (if you are a chess master).\nUnderstand simple sentences.\nRecognize  that  a  “meek  and  tidy  soul  with  a  passion  for  detail”\nresembles an occupational stereotype.\n\nAll  these  mental  events  belong  with  the  angry  woman—they  occur\nautomatically  and  require  little  or  no  effort.  The  capabilities  of  System  1\ninclude  innate  skills  that  we  share  with  other  animals.  We  are  born\nprepared  to  perceive  the  world  around  us,  recognize  objects,  orient\nattention, avoid losses, and fear spiders. Other mental activities become\nfast  and  automatic  through  prolonged  practice.  System  1  has  learned\nassociations between ideas (the capital of France?); it has also learned\nskills  such  as  reading  and  understanding  nuances  of  social  situations.\nSome  skills,  such  as  finding  strong  chess  moves,  are  acquired  only  by\nspecialized experts. Others are widely shared. Detecting the similarity of a\npersonality  sketch  to  an  occupatiohein  occupatnal  stereotype  requires\nbroad  knowledge  of  the  language  and  the  culture,  which  most  of  us\n\npossess.  The  knowledge  is  stored  in  memory  and  accessed  without\nintention and without effort.\n\nSeveral of the mental actions in the list are completely involuntary. You\ncannot refrain from understanding simple sentences in your own language\nor from orienting to a loud unexpected sound, nor can you prevent yourself\nfrom knowing that 2 + 2 = 4 or from thinking of Paris when the capital of\nFrance is mentioned. Other activities, such as chewing, are susceptible to\nvoluntary control but normally run on automatic pilot. The control of attention\nis  shared  by  the  two  systems.  Orienting  to  a  loud  sound  is  normally  an\ninvoluntary  operation  of  System  1,  which  immediately  mobilizes  the\nvoluntary attention of System 2. You may be able to resist turning toward\nthe source of a loud and offensive comment at a crowded party, but even if\nyour head does not move, your attention is initially directed to it, at least for\na while. However, attention can be moved away from an unwanted focus,\nprimarily by focusing intently on another target.\n\nThe highly diverse operations of System 2 have one feature in common:\nthey  require  attention  and  are  disrupted  when  attention  is  drawn  away.\nHere are some examples:\n\nBrace for the starter gun in a race.\nFocus attention on the clowns in the circus.\nFocus  on  the  voice  of  a  particular  person  in  a  crowded  and  noisy\nroom.\nLook for a woman with white hair.\nSearch memory to identify a surprising sound.\nMaintain a faster walking speed than is natural for you.\nMonitor the appropriateness of your behavior in a social situation.\nCount the occurrences of the letter a in a page of text.\nTell someone your phone number.\nPark in a narrow space (for most people except garage attendants).\nCompare two washing machines for overall value.\nFill out a tax form.\nCheck the validity of a complex logical argument.\n\nIn all these situations you must pay attention, and you will perform less well,\nor  not  at  all,  if  you  are  not  ready  or  if  your  attention  is  directed\ninappropriately. System 2 has some ability to change the way System 1\nworks, by programming the normally automatic functions of attention and\nmemory. When waiting for a relative at a busy train station, for example,\n\nyou can set yourself at will to look for a white-haired woman or a bearded\nman, and thereby increase the likelihood of detecting your relative from a\ndistance.  You  can  set  your  memory  to  search  for  capital  cities  that  start\nwith N  or  for  French  existentialist  novels.  And  when  you  rent  a  car  at\nLondon’s Heathrow Airport, the attendant will probably remind you that “we\ndrive  on  the  left  side  of  the  road  over  here.”  In  all  these  cases,  you  are\nasked to do something that does not come naturally, and you will find that\nthe consistent maintenance of a set requires continuous exertion of at least\nsome effort.\n\nThe  often-used  phrase  “pay  attention”  is  apt:  you  dispose  of  a  limited\nbudget  of  attention  that  you  can  allocate  to  activities,  and  if  you  try  to\ni>Cyou try tgo beyond your budget, you will fail. It is the mark of effortful\nactivities  that  they  interfere  with  each  other,  which  is  why  it  is  difficult  or\nimpossible to conduct several at once. You could not compute the product\nof  17  ×  24  while  making  a  left  turn  into  dense  traffic,  and  you  certainly\nshould not try. You can do several things at once, but only if they are easy\nand undemanding. You are probably safe carrying on a conversation with a\npassenger  while  driving  on  an  empty  highway,  and  many  parents  have\ndiscovered, perhaps with some guilt, that they can read a story to a child\nwhile thinking of something else.\n\nEveryone has some awareness of the limited capacity of attention, and\nour  social  behavior  makes  allowances  for  these  limitations.  When  the\ndriver of a car is overtaking a truck on a narrow road, for example, adult\npassengers  quite  sensibly  stop  talking.  They  know  that  distracting  the\ndriver is not a good idea, and they also suspect that he is temporarily deaf\nand will not hear what they say.\n\nIntense  focusing  on  a  task  can  make  people  effectively  blind,  even  to\nstimuli  that  normally  attract  attention.  The  most  dramatic  demonstration\nwas offered by Christopher Chabris and Daniel Simons in their book The\nInvisible  Gorilla.  They  constructed  a  short  film  of  two  teams  passing\nbasketballs, one team wearing white shirts, the other wearing black. The\nviewers of the film are instructed to count the number of passes made by\nthe  white  team,  ignoring  the  black  players.  This  task  is  difficult  and\ncompletely  absorbing.  Halfway  through  the  video,  a  woman  wearing  a\ngorilla suit appears, crosses the court, thumps her chest, and moves on.\nThe gorilla is in view for 9 seconds. Many thousands of people have seen\nthe video, and about half of them do not notice anything unusual. It is the\ncounting task—and especially the instruction to ignore one of the teams—\nthat causes the blindness. No one who watches the video without that task\nwould  miss  the  gorilla.  Seeing  and  orienting  are  automatic  functions  of\nSystem  1,  but  they  depend  on  the  allocation  of  some  attention  to  the\n\nrelevant stimulus. The authors note that the most remarkable observation\nof  their  study  is  that  people  find  its  results  very  surprising.  Indeed,  the\nviewers who fail to see the gorilla are initially sure that it was not there—\nthey  cannot  imagine  missing  such  a  striking  event.  The  gorilla  study\nillustrates  two  important  facts  about  our  minds:  we  can  be  blind  to  the\nobvious, and we are also blind to our blindness.",
+                    "translation": "Kahneman 正式提出 System 1 與 System 2。System 1 的特徵是快速、自動、不太需要努力，也沒有明顯的自主控制感；System 2 則把注意力分配給需要努力的心理活動，例如複雜計算。System 2 的運作通常伴隨主體感、選擇感與專注感。Kahneman 進一步說明，日常生活中許多印象、感覺與初步判斷先由 System 1 產生，再成為 System 2 明確信念與刻意選擇的主要來源；只有較慢的 System 2 能一步一步建構有秩序的思考。",
+                    "summary": "System 1 會快速自動產生反應，System 2 則需要注意力與心理努力。"
+          },
+          {
+                    "label": "Plot Synopsis",
+                    "english": "The interaction of the two systems is a recurrent theme of the book, and a\nbrief synopsis of the plot is in order. In the story I will tell, Systems 1 and 2\nare both active whenever we are awake. System 1 runs automatically and\nSystem  2  is  normally  in  a  comfortable  low-effort  mode,  in  which  only  a\nfraction  of  its  capacity  is  engaged.  System  1  continuously  generates\nsuggestions for System 2: impressions, intuitions, intentions, and feelings.\nIf endorsed by System 2, impressions and intuitions turn into beliefs, and\nimpulses turn into voluntary actions. When all goes smoothly, which is most\nof the time, System 2 adopts the suggestions of System 1 with little or no\nmodification.  You  generally  believe  your  impressions  and  act  on  your\ndesires, and that is fine—usually.\n\nWhen System 1 runs into difficulty, it calls on System 2 to support more\ndetailed  and  specific  processing  that  may  solve  the  problem  of  the\nmoment. System 2 is mobilized when a question arises for which System 1\ndoes  not  offer  an  answer,  as  probably  happened  to  you  when  you\nencountered the multiplication problem 17 × 24. You can also feel a surge\nof conscious attention whenever you are surprised. System 2 is activ\">< 2\nis actated when an event is detected that violates the model of the world\nthat System 1 maintains. In that world, lamps do not jump, cats do not bark,\nand  gorillas  do  not  cross  basketball  courts.  The  gorilla  experiment\ndemonstrates that some attention is needed for the surprising stimulus to\nbe  detected.  Surprise  then  activates  and  orients  your  attention:  you  will\nstare, and you will search your memory for a story that makes sense of the\nsurprising event. System 2 is also credited with the continuous monitoring\nof  your  own  behavior—the  control  that  keeps  you  polite  when  you  are\nangry,  and  alert  when  you  are  driving  at  night.  System  2  is  mobilized  to\nincreased effort when it detects an error about to be made. Remember a\ntime when you almost blurted out an offensive remark and note how hard\nyou worked to restore control. In summary, most of what you (your System\n2) think and do originates in your System 1, but System 2 takes over when\nthings get difficult, and it normally has the last word.\n\nThe division of labor between System 1 and System 2 is highly efficient:\n\nit  minimizes  effort  and  optimizes  performance.  The  arrangement  works\nwell most of the time because System 1 is generally very good at what it\ndoes:  its  models  of  familiar  situations  are  accurate,  its  short-term\npredictions  are  usually  accurate  as  well,  and  its  initial  reactions  to\nchallenges  are  swift  and  generally  appropriate.  System  1  has  biases,\nhowever,  systematic  errors  that  it  is  prone  to  make  in  specified\ncircumstances. As we shall see, it sometimes answers easier questions\nthan  the  one  it  was  asked,  and  it  has  little  understanding  of  logic  and\nstatistics. One further limitation of System 1 is that it cannot be turned off. If\nyou are shown a word on the screen in a language you know, you will read\nit—unless your attention is totally focused elsewhere.",
+                    "translation": "Kahneman 說明兩個系統如何互動。人在清醒時，System 1 與 System 2 都是活躍的。System 1 自動運作，持續向 System 2 提供印象、直覺、意圖與感受；System 2 通常處於舒適的低努力狀態，只使用一部分能力。當一切順利時，System 2 會幾乎不加修改地採納 System 1 的建議，讓印象與直覺變成信念，讓衝動變成自願行動。當 System 1 遇到困難、驚訝事件或即將犯錯時，System 2 才會被動員起來，投入更細緻、更具體的處理。",
+                    "summary": "雙系統不是彼此孤立，而是在每一次判斷中互動。"
+          },
+          {
+                    "label": "Conflict",
+                    "english": "Figure  2  is  a  variant  of  a  classic  experiment  that  produces  a  conflict\nbetween the two systems. You should try the exercise before reading on.\n\nFigure 2\n\nYou were almost certainly successful in saying the correct words in both\ntasks, and you surely discovered that some parts of each task were much\neasier  than  others.  When  you  identified  upper-  and  lowercase,  the  left-\nhand column was easy and the right-hand column caused you to slow down\n\nhand column was easy and the right-hand column caused you to slow down\nand  perhaps  to  stammer  or  stumble.  When  you  named  the  position  of\nwords,  the  left-hand  column  was  difficult  and  the  right-hand  column  was\nmuch easier.\n\nThese  tasks  engage  System  2,  because  saying  “upper/lower”  or\n“right/left”  is  not  what  you  routinely  do  when  looking  down  a  column  of\nwords. One of the things you did to set yourself for the task was to program\nyour memory so that the relevant words (upper and lower for the first task)\nwere  “on  the  tip  of  your  tongue.”  The  prioritizing  of  the  chosen  words  is\neffective  and  the  mild  temptation  to  read  other  words  was  fairly  easy  to\nresist when you went through the first column. But the second column was\ndifferent, because it contained words for which you were set, and you could\nnot  ignore  them.  You  were  mostly  able  to  respond  correctly,  but\novercoming the competing response was a strain, and it slowed you down.\nYou experienced a conflict between a task that you intended to carry out\nand an automatic response that interfered with it.\n\nConflict between an automatic reaction and an intention to conWhetion\nto ctrol it is common in our lives. We are all familiar with the experience of\ntrying not to stare at the oddly dressed couple at the neighboring table in a\nrestaurant. We also know what it is like to force our attention on a boring\nbook, when we constantly find ourselves returning to the point at which the\nreading  lost  its  meaning.  Where  winters  are  hard,  many  drivers  have\nmemories of their car skidding out of control on the ice and of the struggle\nto follow well-rehearsed instructions that negate what they would naturally\ndo: “Steer into the skid, and whatever you do, do not touch the brakes!”\nAnd every human being has had the experience of not telling someone to\ngo to hell. One of the tasks of System 2 is to overcome the impulses of\nSystem 1. In other words, System 2 is in charge of self-control.",
+                    "translation": "Kahneman 討論自動反應和刻意控制之間的衝突。他用類似 Stroop 任務的例子說明，當人看到文字時，閱讀是非常自動的反應；但如果任務要求忽略文字、改回答大小寫或位置，就會產生干擾。這表示 System 1 的自動反應常常搶先出現，而 System 2 必須投入努力，才能抑制或修正這些自動反應。",
+                    "summary": "System 2 的任務之一，是克服 System 1 的自動衝動並維持自我控制。"
+          },
+          {
+                    "label": "Illusions",
+                    "english": "To  appreciate  the  autonomy  of  System  1,  as  well  as  the  distinction\nbetween impressions and beliefs, take a good look at figure 3.\n\nThis  picture  is  unremarkable:  two  horizontal  lines  of  different  lengths,\nwith  fins  appended,  pointing  in  different  directions.  The  bottom  line  is\nobviously  longer  than  the  one  above  it.  That  is  what  we  all  see,  and  we\nnaturally believe what we see. If you have already encountered this image,\nhowever, you recognize it as the famous Müller-Lyer illusion. As you can\neasily  confirm  by  measuring  them  with  a  ruler,  the  horizontal  lines  are  in\nfact identical in length.\n\nFigure 3\n\nNow  that  you  have  measured  the  lines,  you—your  System  2,  the\nconscious being you call “I”—have a new belief: you know that the lines are\nequally long. If asked about their length, you will say what you know. But you\nstill see  the  bottom  line  as  longer.  You  have  chosen  to  believe  the\nmeasurement, but you cannot prevent System 1 from doing its thing; you\ncannot decide to see the lines as equal, although you know they are. To\nresist  the  illusion,  there  is  only  one  thing  you  can  do:  you  must  learn  to\nmistrust your impressions of the length of lines when fins are attached to\nthem.  To  implement  that  rule,  you  must  be  able  to  recognize  the  illusory\npattern and recall what you know about it. If you can do this, you will never\nagain be fooled by the Müller-Lyer illusion. But you will still see one line as\nlonger than the other.\n\nNot all illusions are visual. There are illusions of thought, which we call\ncognitive illusions. As a graduate student, I attended some courses on the\nart  and  science  of  psychotherapy.  During  one  of  these  lectures,  our\nteacher imparted a morsel of clinical wisdom. This is what he told us: “You\nwill  from  time  to  time  meet  a  patient  who  shares  a  disturbing  tale  of\nmultiple mistakes in his previous treatment. He has been seen by several\nclinicians,  and  all  failed  him.  The  patient  can  lucidly  describe  how  his\ntherapists misunderstood him, but he has quickly perceived that you are\ndifferent. You share the same feeling, are convinced that you understand\nhim, and will be able to help.” At this point my teacher raised his voice as\nhe said, “Do not even think of taking on this patient! Throw him out of the\noffice! He is most likely a psychopath and you will not be able to help him.”\nMany  years  later  I  learned  that  the  teacher  had  warned  us  against\npsychopathic  charm,  and  the  leading  authority  in  the  strn  y  in  the  udy  of\n\npsychopathy confirmed that the teacher’s advice was sound. The analogy\nto the Müller-Lyer illusion is close. What we were being taught was not how\nto feel about that patient. Our teacher took it for granted that the sympathy\nwe would feel for the patient would not be under our control; it would arise\nfrom  System  1.  Furthermore,  we  were  not  being  taught  to  be  generally\nsuspicious  of  our  feelings  about  patients.  We  were  told  that  a  strong\nattraction  to  a  patient  with  a  repeated  history  of  failed  treatment  is  a\ndanger sign—like the fins on the parallel lines. It is an illusion—a cognitive\nillusion—and I (System 2) was taught how to recognize it and advised not\nto believe it or act on it.\n\nThe  question  that  is  most  often  asked  about  cognitive  illusions  is\nwhether  they  can  be  overcome.  The  message  of  these  examples  is  not\nencouraging.  Because  System  1  operates  automatically  and  cannot  be\nturned  off  at  will,  errors  of  intuitive  thought  are  often  difficult  to  prevent.\nBiases cannot always be avoided, because System 2 may have no clue to\nthe  error.  Even  when  cues  to  likely  errors  are  available,  errors  can  be\nprevented only by the enhanced monitoring and effortful activity of System\n2.  As  a  way  to  live  your  life,  however,  continuous  vigilance  is  not\nnecessarily good, and it is certainly impractical. Constantly questioning our\nown thinking would be impossibly tedious, and System 2 is much too slow\nand  inefficient  to  serve  as  a  substitute  for  System  1  in  making  routine\ndecisions.  The  best  we  can  do  is  a  compromise:  learn  to  recognize\nsituations in which mistakes are likely and try harder to avoid significant\nmistakes when the stakes are high. The premise of this book is that it is\neasier to recognize other people’s mistakes than our own.",
+                    "translation": "Kahneman 用視覺錯覺說明認知錯覺。即使人已經量過兩條線、知道它們一樣長，眼睛仍然會看到其中一條比較長；同樣地，在判斷中，即使人知道某些偏誤存在，直覺印象仍可能非常強。偏誤並不會因為知道正確答案就自然消失，因為 System 1 的運作常常是自動且難以關閉的。比較可行的方式，是學會辨認容易出錯的情境，並在重要判斷中刻意讓 System 2 介入。",
+                    "summary": "理解錯誤不等於立刻消除錯誤。"
+          },
+          {
+                    "label": "Useful Fictions",
+                    "english": "You  have  been  invited  to  think  of  the  two  systems  as  agents  within  the\nmind, with their individual personalities, abilities, and limitations. I will often\nuse sentences in which the systems are the subjects, such as, “System 2\ncalculates products.”\n\nThe use of such language is considered a sin in the professional circles\nin which I travel, because it seems to explain the thoughts and actions of a\nperson  by  the  thoughts  and  actions  of  little  people  inside  the  person’s\nhead. Grammatically the sentence about System 2 is similar to “The butler\nsteals the petty cash.” My colleagues would point out that the butler’s action\nactually explains the disappearance of the cash, and they rightly question\nwhether  the  sentence  about  System  2  explains  how  products  are\ncalculated.  My  answer  is  that  the  brief  active  sentence  that  attributes\ncalculation to System 2 is intended as a description, not an explanation. It\n\nis meaningful only because of what you already know about System 2. It is\nshorthand  for  the  following:  “Mental  arithmetic  is  a  voluntary  activity  that\nrequires  effort,  should  not  be  performed  while  making  a  left  turn,  and  is\nassociated with dilated pupils and an accelerated heart rate.”\n\nSimilarly, the statement that “highway driving under routine conditions is\nleft to System 1” means that steering the car around a bend is automatic\nand almost effortless. It also implies that an experienced driver can drive\non an empty highway while conducting a conversation. Finally, “System 2\nprevented James from reacting foolishly to the insult” means that James\nwould  have  been  more  aggressive  in  his  response  if  his  capacity  for\neffortful control had been disrupted (for example, if he had been drunk).\n\nSystem 1 and System 2 are so central to the story I tell in this book that I\nmust  make  it  absolutely  clear  that  they  are217at  they  a  fictitious\ncharacters.  Systems  1  and  2  are  not  systems  in  the  standard  sense  of\nentities with interacting aspects or parts. And there is no one part of the\nbrain that either of the systems would call home. You may well ask: What is\nthe point of introducing fictitious characters with ugly names into a serious\nbook?  The  answer  is  that  the  characters  are  useful  because  of  some\nquirks of our minds, yours and mine. A sentence is understood more easily\nif  it  describes  what  an  agent  (System  2)  does  than  if  it  describes  what\nsomething is, what properties it has. In other words, “System 2” is a better\nsubject  for  a  sentence  than  “mental  arithmetic.”  The  mind—especially\nSystem  1—appears  to  have  a  special  aptitude  for  the  construction  and\ninterpretation  of  stories  about  active  agents,  who  have  personalities,\nhabits,  and  abilities.  You  quickly  formed  a  bad  opinion  of  the  thieving\nbutler, you expect more bad behavior from him, and you will remember him\nfor a while. This is also my hope for the language of systems.\n\nWhy  call  them  System  1  and  System  2  rather  than  the  more  descriptive\n“automatic  system”  and  “effortful  system”?  The  reason  is  simple:\n“Automatic  system”  takes  longer  to  say  than  “System  1”  and  therefore\ntakes  more  space  in  your  working  memory.  This  matters,  because\nanything that occupies your working memory reduces your ability to think.\nYou should treat “System 1” and “System 2” as nicknames, like Bob and\nJoe, identifying characters that you will get to know over the course of this\nbook. The fictitious systems make it easier for me to think about judgment\nand choice, and will make it easier for you to understand what I say.",
+                    "translation": "Kahneman 澄清，System 1 與 System 2 是理論上的『有用虛構』。他並不是說大腦裡真的有兩個獨立人物或兩個固定部門，而是用這兩個名稱幫助讀者描述不同心理活動。像『System 2 計算乘法』這種說法，不是生理機制的完整解釋，而是一種簡短描述：它代表某種自願、費力、需要注意力，而且容易受干擾的心理活動。Kahneman 認為，這些虛構角色之所以有用，是因為人比較容易理解關於主動行動者的故事，而 System 1 和 System 2 這兩個簡短名稱也比較不占用工作記憶。",
+                    "summary": "System 1 與 System 2 是方便理解判斷與選擇的理論角色，不是實際腦區。"
+          },
+          {
+                    "label": "Attention and Effort",
+                    "english": "In the unlikely event of this book being made into a film, System 2 would be\na supporting character who believes herself to be the hero. The defining\nfeature of System 2, in this story, is that its operations are effortful, and one\nof  its  main  characteristics  is  laziness,  a  reluctance  to  invest  more  effort\nthan is strictly necessary. As a consequence, the thoughts and actions that\nSystem  2  believes  it  has  chosen  are  often  guided  by  the  figure  at  the\ncenter  of  the  story,  System  1.  However,  there  are  vital  tasks  that  only\nSystem 2 can perform because they require effort and acts of self-control\nin which the intuitions and impulses of System 1 are overcome.",
+                    "translation": "Kahneman 把焦點轉到 System 2 的核心特徵：努力與注意力。他說，如果把本書拍成電影，System 2 會是一個相信自己是主角的配角。System 2 的運作是費力的，而且它的一個主要特徵是懶惰，也就是不願投入超過必要的努力。因此，System 2 以為自己選擇的想法和行動，常常其實受到故事中心角色 System 1 的引導。不過，有些重要任務只有 System 2 能完成，因為它們需要努力與自我控制，必須克服 System 1 的直覺和衝動。",
+                    "summary": "System 2 費力且懶惰，但在需要自我控制與克服直覺衝動時不可或缺。"
+          },
+          {
+                    "label": "Mental Effort",
+                    "english": "If  you  wish  to  experience  your  System  2  working  at  full  tilt,  the  following\nexercise will do; it should br\"0%e ca Tting you to the limits of your cognitive\nabilities within 5 seconds. To start, make up several strings of 4 digits, all\ndifferent, and write each string on an index card. Place a blank card on top\nof the deck. The task that you will perform is called Add-1. Here is how it\ngoes:\n\nStart beating a steady rhythm (or better yet, set a metronome at\n1/sec).  Remove  the  blank  card  and  read  the  four  digits  aloud.\nWait  for  two  beats,  then  report  a  string  in  which  each  of  the\noriginal  digits  is  incremented  by  1.  If  the  digits  on  the  card  are\n5294,  the  correct  response  is  6305.  Keeping  the  rhythm  is\nimportant.\n\nFew people can cope with more than four digits in the Add-1 task, but if\nyou want a harder challenge, please try Add-3.\n\nIf you would like to know what your body is doing while your mind is hard\nat work, set up two piles of books on a sturdy table, place a video camera\non one and lean your chin on the other, get the video going, and stare at\nthe camera lens while you work on Add-1 or Add-3 exercises. Later, you\nwill find in the changing size of your pupils a faithful record of how hard you\nworked.\n\nI have a long personal history with the Add-1 task. Early in my career I\nspent a year at the University of Michigan, as a visitor in a laboratory that\nstudied hypnosis. Casting about for a useful topic of research, I found an\narticle  in Scientific  American  in  which  the  psychologist  Eckhard  Hess\ndescribed the pupil of the eye as a window to the soul. I reread it recently\n\nand again found it inspiring. It begins with Hess reporting that his wife had\nnoticed his pupils widening as he watched beautiful nature pictures, and it\nends  with  two  striking  pictures  of  the  same  good-looking  woman,  who\nsomehow appears much more attractive in one than in the other. There is\nonly one difference: the pupils of the eyes appear dilated in the attractive\npicture and constricted in the other. Hess also wrote of belladonna, a pupil-\ndilating substance that was used as a cosmetic, and of bazaar shoppers\nwho  wear  dark  glasses  in  order  to  hide  their  level  of  interest  from\nmerchants.\n\nOne of Hess’s findings especially captured my attention. He had noticed\nthat  the  pupils  are  sensitive  indicators  of  mental  effort—they  dilate\nsubstantially when people multiply two-digit numbers, and they dilate more\nif the problems are hard than if they are easy. His observations indicated\nthat the response to mental effort is distinct from emotional arousal. Hess’s\nwork did not have much to do with hypnosis, but I concluded that the idea\nof a visible indication of mental effort had promise as a research topic. A\ngraduate student in the lab, Jackson Beatty, shared my enthusiasm and we\ngot to work.\n\nBeatty  and  I  developed  a  setup  similar  to  an  optician’s  examination\nroom, in which the experimental participant leaned her head on a chin-and-\nforehead  rest  and  stared  at  a  camera  while  listening  to  prerecorded\ninformation  and  answering  questions  on  the  recorded  beats  of  a\nmetronome. The beats triggered an infrared flash every second, causing a\npicture  to  be  taken. At  the  end  of  each  experimental  session,  we  would\nrush  to  have  the  film  developed,  project  the  images  of  the  pupil  on  a\nscreen, and go to work with a ruler. The method was a perfect fit for young\nand impatient researchers: we knew our results almost immediately, and\nthey always told a clear story.\n\nBeatty and I focused on paced tasks, such as Add-1, in which we knew\nprecisely what was on the subject’s mind at any time. We recorded strings\nof digits on beats of the metronome and instructed the subject to repeat or\ntransform the digits one indigits onby one, maintaining the same rhythm.\nWe soon discovered that the size of the pupil varied second by second,\nreflecting the changing demands of the task. The shape of the response\nwas an inverted V. As you experienced it if you tried Add-1 or Add-3, effort\nbuilds  up  with  every  added  digit  that  you  hear,  reaches  an  almost\nintolerable peak as you rush to produce a transformed string during and\nimmediately  after  the  pause,  and  relaxes  gradually  as  you  “unload”  your\nshort-term  memory.  The  pupil  data  corresponded  precisely  to  subjective\nexperience:\nthe\ntransformation  task  compounded  the  effort,  and  the  peak  of  pupil  size\ncoincided  with  maximum  effort.  Add-1  with  four  digits  caused  a  larger\n\nlarger  dilations,\n\nreliably  caused\n\nlonger  strings\n\ndilation than the task of holding seven digits for immediate recall. Add-3,\nwhich is much more difficult, is the most demanding that I ever observed. In\nthe first 5 seconds, the pupil dilates by about 50% of its original area and\nheart  rate  increases  by  about  7  beats  per  minute.  This  is  as  hard  as\npeople  can  work—they  give  up  if  more  is  asked  of  them.  When  we\nexposed our subjects to more digits than they could remember, their pupils\nstopped dilating or actually shrank.\n\nWe worked for some months in a spacious basement suite in which we\nhad set up a closed-circuit system that projected an image of the subject’s\npupil on a screen in the corridor; we also could hear what was happening\nin  the  laboratory.  The  diameter  of  the  projected  pupil  was  about  a  foot;\nwatching  it  dilate  and  contract  when  the  participant  was  at  work  was  a\nfascinating  sight,  quite  an  attraction  for  visitors  in  our  lab.  We  amused\nourselves  and  impressed  our  guests  by  our  ability  to  divine  when  the\nparticipant  gave  up  on  a  task.  During  a  mental  multiplication,  the  pupil\nnormally dilated to a large size within a few seconds and stayed large as\nlong  as  the  individual  kept  working  on  the  problem;  it  contracted\nimmediately when she found a solution or gave up. As we watched from\nthe corridor, we would sometimes surprise both the owner of the pupil and\nour guests by asking, “Why did you stop working just now?” The answer\nfrom  inside  the  lab  was  often,  “How  did  you  know?”  to  which  we  would\nreply, “We have a window to your soul.”\n\nThe casual observations we made from the corridor were sometimes as\ninformative as the formal experiments. I made a significant discovery as I\nwas idly watching a woman’s pupil during a break between two tasks. She\nhad kept her position on the chin rest, so I could see the image of her eye\nwhile  she  engaged  in  routine  conversation  with  the  experimenter.  I  was\nsurprised to see that the pupil remained small and did not noticeably dilate\nas  she  talked  and  listened.  Unlike  the  tasks  that  we  were  studying,  the\nmundane  conversation  apparently  demanded  little  or  no  effort—no  more\nthan retaining two or three digits. This was a eureka moment: I realized that\nthe tasks we had chosen for study were exceptionally effortful. An image\ncame to mind: mental life—today I would speak of the life of System 2—is\nnormally  conducted  at  the  pace  of  a  comfortable  walk,  sometimes\ninterrupted  by  episodes  of  jogging  and  on  rare  occasions  by  a  frantic\nsprint. The Add-1 and Add-3 exercises are sprints, and casual chatting is\na stroll.\n\nWe found that people, when engaged in a mental sprint, may become\neffectively blind. The authors of The Invisible Gorilla had made the gorilla\n“invisible” by keeping the observers intensely busy counting passes. We\nreported  a  rather  less  dramatic  example  of  blindness  during Add-1.  Our\n\nsubjects  were  exposed  to  a  series  of  rapidly  flashing  letters  while  they\nworked.  They  were  told  to  give  the  task  complete  priority,  but  they  were\nalso asked to report, at the end of the digit task, whether the letter K had\nappeared at any rored at antime during the trial. The main finding was that\nthe ability to detect and report the target letter changed in the course of the\n10 seconds of the exercise. The observers almost never missed a K that\nwas  shown  at  the  beginning  or  near  the  end  of  the Add-1  task  but  they\nmissed the target almost half the time when mental effort was at its peak,\nalthough  we  had  pictures  of  their  wide-open  eye  staring  straight  at  it.\nFailures of detection followed the same inverted-V pattern as the dilating\npupil. The similarity was reassuring: the pupil was a good measure of the\nphysical arousal that accompanies mental effort, and we could go ahead\nand use it to understand how the mind works.\n\nMuch  like  the  electricity  meter  outside  your  house  or  apartment,  the\npupils offer an index of the current rate at which mental energy is used. The\nanalogy goes deep. Your use of electricity depends on what you choose to\ndo, whether to light a room or toast a piece of bread. When you turn on a\nbulb or a toaster, it draws the energy it needs but no more. Similarly, we\ndecide what to do, but we have limited control over the effort of doing it.\nSuppose  you  are  shown  four  digits,  say,  9462,  and  told  that  your  life\ndepends on holding them in memory for 10 seconds. However much you\nwant to live, you cannot exert as much effort in this task as you would be\nforced to invest to complete an Add-3 transformation on the same digits.\n\nSystem  2  and  the  electrical  circuits  in  your  home  both  have  limited\ncapacity,  but  they  respond  differently  to  threatened  overload. A  breaker\ntrips when the demand for current is excessive, causing all devices on that\ncircuit to lose power at once. In contrast, the response to mental overload\nis selective and precise: System 2 protects the most important activity, so\nit receives the attention it needs; “spare capacity” is allocated second by\nsecond  to  other  tasks.  In  our  version  of  the  gorilla  experiment,  we\ninstructed the participants to assign priority to the digit task. We know that\nthey followed that instruction, because the timing of the visual target had no\neffect on the main task. If the critical letter was presented at a time of high\ndemand, the subjects simply did not see it. When the transformation task\nwas less demanding, detection performance was better.\n\nThe  sophisticated  allocation  of  attention  has  been  honed  by  a  long\nevolutionary history. Orienting and responding quickly to the gravest threats\nor most promising opportunities improved the chance of survival, and this\ncapability  is  certainly  not  restricted  to  humans.  Even  in  modern  humans,\nSystem  1  takes  over  in  emergencies  and  assigns  total  priority  to  self-\nprotective actions. Imagine yourself at the wheel of a car that unexpectedly\n\nskids on a large oil slick. You will find that you have responded to the threat\nbefore you became fully conscious of it.\n\nBeatty and I worked together for only a year, but our collaboration had a\nlarge effect on our subsequent careers. He eventually became the leading\nauthority on “cognitive pupillometry,” and I wrote a book titled Attention and\nEffort, which was based in large part on what we learned together and on\nfollow-up research I did at Harvard the following year. We learned a great\ndeal  about  the  working  mind—which  I  now  think  of  as  System  2—from\nmeasuring pupils in a wide variety of tasks.\n\nAs  you  become  skilled  in  a  task,  its  demand  for  energy  diminishes.\nStudies of the brain have shown that the pattern of activity associated with\nan  action  changes  as  skill  increases,  with  fewer  brain  regions  involved.\nTalent has similar effects. Highly intelligent individuals need less effort to\nsolve the same problems, as indicated by both pupil size and brain activity.\nA general “law of least effort” appd t” alies to cognitive as well as physical\nexertion.  The  law  asserts  that  if  there  are  several  ways  of  achieving  the\nsame goal, people will eventually gravitate to the least demanding course\nof action. In the economy of action, effort is a cost, and the acquisition of\nskill is driven by the balance of benefits and costs. Laziness is built deep\ninto our nature.\n\nThe  tasks  that  we  studied  varied  considerably  in  their  effects  on  the\npupil. At baseline, our subjects were awake, aware, and ready to engage\nin  a  task—probably  at  a  higher  level  of  arousal  and  cognitive  readiness\nthan usual. Holding one or two digits in memory or learning to associate a\nword  with  a  digit  (3  =  door)  produced  reliable  effects  on  momentary\narousal above that baseline, but the effects were minuscule, only 5% of the\nincrease  in  pupil  diameter  associated  with Add-3. A  task  that  required\ndiscriminating  between  the  pitch  of  two  tones  yielded  significantly  larger\ndilations. Recent research has shown that inhibiting the tendency to read\ndistracting  words  (as  in  figure  2  of  the  preceding  chapter)  also  induces\nmoderate effort. Tests of short-term memory for six or seven digits were\nmore effortful. As you can experience, the request to retrieve and say aloud\nyour  phone  number  or  your  spouse’s  birthday  also  requires  a  brief  but\nsignificant effort, because the entire string must be held in memory as a\nresponse is organized. Mental multiplication of two-digit numbers and the\nAdd-3 task are near the limit of what most people can do.\n\nWhat makes some cognitive operations more demanding and effortful\nthan  others?  What  outcomes  must  we  purchase  in  the  currency  of\nattention?  What  can  System  2  do  that  System  1  cannot?  We  now  have\ntentative answers to these questions.\n\nEffort  is  required  to  maintain  simultaneously  in  memory  several  ideas\n\nthat require separate actions, or that need to be combined according to a\nrule—rehearsing  your  shopping  list  as  you  enter  the  supermarket,\nchoosing  between  the  fish  and  the  veal  at  a  restaurant,  or  combining  a\nsurprising  result  from  a  survey  with  the  information  that  the  sample  was\nsmall, for example. System 2 is the only one that can follow rules, compare\nobjects  on  several  attributes,  and  make  deliberate  choices  between\noptions. The automatic System 1 does not have these capabilities. System\n1 detects simple relations (“they are all alike,” “the son is much taller than\nthe  father”)  and  excels  at  integrating  information  about  one  thing,  but  it\ndoes not deal with multiple distinct topics at once, nor is it adept at using\npurely statistical information. System 1 will detect that a person described\nas  “a  meek  and  tidy  soul,  with  a  need  for  order  and  structure,  and  a\npassion  for  detail”  resembles  a  caricature  librarian,  but  combining  this\nintuition with knowledge about the small number of librarians is a task that\nonly System 2 can perform—if System 2 knows how to do so, which is true\nof few people.\n\nA  crucial  capability  of  System  2  is  the  adoption  of  “task  sets”:  it  can\nprogram memory to obey an instruction that overrides habitual responses.\nConsider  the  following:  Count  all  occurrences  of  the  letter f  in  this  page.\nThis  is  not  a  task  you  have  ever  performed  before  and  it  will  not  come\nnaturally to you, but your System 2 can take it on. It will be effortful to set\nyourself  up  for  this  exercise,  and  effortful  to  carry  it  out,  though  you  will\nsurely improve with practice. Psychologists speak of “executive control” to\ndescribe  the  adoption  and  termination  of  task  sets,  and  neuroscientists\nhave  identified  the  main  regions  of  the  brain  that  serve  the  executive\nfunction.  One  of  these  regions  is  involved  whenever  a  conflict  must  be\nresolved.  Another  is  the  prefrontal  area  of  the  brain,  a  region  that  is\nsubstantially  more  developed  in  humans  tht  un  humans  an  in  other\nprimates, and is involved in operations that we associate with intelligence.\nNow  suppose  that  at  the  end  of  the  page  you  get  another  instruction:\ncount all the commas in the next page. This will be harder, because you will\nhave  to  overcome  the  newly  acquired  tendency  to  focus  attention  on  the\nletter f.  One  of  the  significant  discoveries  of  cognitive  psychologists  in\nrecent  decades  is  that  switching  from  one  task  to  another  is  effortful,\nespecially under time pressure. The need for rapid switching is one of the\nreasons  that Add-3  and  mental  multiplication  are  so  difficult.  To  perform\nthe Add-3 task, you must hold several digits in your working memory at the\nsame time, associating each with a particular operation: some digits are in\nthe queue to be transformed, one is in the process of transformation, and\nothers,  already  transformed,  are  retained  for  reporting.  Modern  tests  of\nworking memory require the individual to switch repeatedly between two\n\ndemanding tasks, retaining the results of one operation while performing\nthe other. People who do well on these tests tend to do well on tests of\ngeneral intelligence. However, the ability to control attention is not simply a\nmeasure of intelligence; measures of efficiency in the control of attention\npredict performance of air traffic controllers and of Israeli Air Force pilots\nbeyond the effects of intelligence.\n\nTime pressure is another driver of effort. As you carried out the Add-3\nexercise, the rush was imposed in part by the metronome and in part by\nthe load on memory. Like a juggler with several balls in the air, you cannot\nafford to slow down; the rate at which material decays in memory forces\nthe pace, driving you to refresh and rehearse information before it is lost.\nAny task that requires you to keep several ideas in mind at the same time\nhas  the  same  hurried  character.  Unless  you  have  the  good  fortune  of  a\ncapacious  working  memory,  you  may  be  forced  to  work  uncomfortably\nhard. The most effortful forms of slow thinking are those that require you to\nthink fast.\n\nYou surely observed as you performed Add-3 how unusual it is for your\nmind to work so hard. Even if you think for a living, few of the mental tasks\nin which you engage in the course of a working day are as demanding as\nAdd-3,  or  even  as  demanding  as  storing  six  digits  for  immediate  recall.\nWe normally avoid mental overload by dividing our tasks into multiple easy\nsteps,  committing  intermediate  results  to  long-term  memory  or  to  paper\nrather  than  to  an  easily  overloaded  working  memory.  We  cover  long\ndistances  by  taking  our  time  and  conduct  our  mental  lives  by  the  law  of\nleast effort.",
+                    "translation": "Kahneman 用 Add-1、Add-3 等心理任務說明費力思考的特徵。當人必須同時記住多個數字、依照規則轉換、保持節奏並回報答案時，工作記憶會被大量占用，身體也會出現瞳孔放大等可觀察反應。這些例子顯示，慢思不只是速度比較慢，而是需要有限的注意力資源。當任務同時要求速度與多步驟處理時，心理負荷會明顯提高。",
+                    "summary": "費力思考會消耗有限注意力，且能透過瞳孔變化等生理反應被觀察。"
+          },
+          {
+                    "label": "The Lazy Controller",
+                    "english": "I  spend  a  few  months  each  year  in  Berkeley,  and  one  of  my  great\npleasures there is a daily four-mile walk on a marked path in the hills, with\na fine view of San Francisco Bay. I usually keep track of my time and have\nlearned  a  fair  amount  about  effort  from  doing  so.  I  have  found  a  speed,\nabout 17 minutes for a mile, which I experience as a stroll. I certainly exert\nphysical  effort  and  burn  more  calories  at  that  speed  than  if  I  sat  in  a\nrecliner, but I experience no strain, no conflict, and no need to push myself.\nI am also able to think and work while walking at that rate. Indeed, I suspect\nthat the mild physical arousal of the walk may spill over into greater mental\nalertness.\n\nSystem 2 also has a natural speed. You expend some mental energy in\nrandom thoughts and in monitoring what goes on around you even when\nyour mind does nothing in particular, but there is little strain. Unless you are\nin a situation that makes you unusually wary or self-conscious, monitoring\nwhat happens in the environment or inside your head demands little effort.\nYou  make  many  small  decisions  as  you  drive  your  car,  absorb  some\ninformation as you read the newspaper, and conduct routine exchanges of\npleasantries with a spouse or a colleague, all with little effort and no strain.\nJust like a stroll.\n\nIt  is  normally  easy  and  actually  quite  pleasant  to  walk  and  think  at  the\nsame time, but at the extremes these activities appear to compete for the\nlimited  resources  of  System  2.  You  can  confirm  this  claim  by  a  simple\nexperiment. While walking comfortably with a friend, ask him to compute\n23 × 78 in his head, and to do so immediately. He will almost certainly stop\nin  his  tracks.  My  experience  is  that  I  can  think  while  strolling  but  cannot\nengage in mental work that imposes a heavy load on short-term memory. If\nI must construct an intricate argument under time pressure, I would rather\nbe  still,  and  I  would  prefer  sitting  to  standing.  Of  course,  not  all  slow\nthinking  requires\nintense  concentration  and  effortful\ncomputation—I  did  the  best  thinking  of  my  life  on  leisurely  walks  with\nAmos.\n\nform  of\n\nthat\n\nAccelerating  beyond  my  strolling  speed  completely  changes  the\nexperience of walking, because the transition to a faster walk brings about\na sharp deterioration in my ability to think coherently. As I speed up, my\nattention is drawn with increasing frequency to the experience of walking\nand to the deliberate maintenance of the faster pace. My ability to bring a\ntrain  of  thought  to  a  conclusion  is  impaired  accordingly.  At  the  highest\nspeed I can sustain on the hills, about 14 minutes for a mile, I do not even\ntry to think of anything else. In addition to the physical effort of moving my\n\nbody  rapidly  along  the  path,  a  mental  effort  of  self-control  is  needed  to\nresist the urge to slow down. Self-control and deliberate thought apparently\ndraw on the same limited budget of effort.\n\nFor most of us, most of the time, the maintenance of a coherent train of\nthought  and  the  occasional  engagement  in  effortful  thinking  also  require\nself-control. Although I have not conducted a systematic survey, I suspect\nthat  frequent  switching  of  tasks  and  speeded-up  mental  work  are  not\nintrinsically pleasurable, and that people avoid them when possible. This is\nhow the law of least effort comes to be a law. Even in the absence of time\npressure,  maintaining  a  coherent  train  of  thought  requires  discipline. An\nobserver  of  the  number  of  times  I  look  at  e-mail  or  investigate  the\nrefrigerator during an hour of writing could wahene dd reasonably infer an\nurge to escape and conclude that keeping at it requires more self-control\nthan I can readily muster.\n\nFortunately,  cognitive  work  is  not  always  aversive,  and  people\nsometimes  expend  considerable  effort  for  long  periods  of  time  without\nhaving  to  exert  willpower.  The  psychologist  Mihaly  Csikszentmihalyi\n(pronounced six-cent-mihaly) has done more than anyone else to study this\nstate  of  effortless  attending,  and  the  name  he  proposed  for  it, flow,  has\nbecome part of the language. People who experience flow describe it as\n“a  state  of  effortless  concentration  so  deep  that  they  lose  their  sense  of\ntime, of themselves, of their problems,” and their descriptions of the joy of\nthat state are so compelling that Csikszentmihalyi has called it an “optimal\nexperience.” Many activities can induce a sense of flow, from painting to\nracing motorcycles—and for some fortunate authors I know, even writing a\nbook is often an optimal experience. Flow neatly separates the two forms\nof effort: concentration on the task and the deliberate control of attention.\nRiding a motorcycle at 150 miles an hour and playing a competitive game\nof chess are certainly very effortful. In a state of flow, however, maintaining\nfocused attention on these absorbing activities requires no exertion of self-\ncontrol, thereby freeing resources to be directed to the task at hand.",
+                    "translation": "Kahneman 把 System 2 描述成『懶惰的控制者』。他用走路與思考的經驗說明，人在低負荷狀態下可以一邊行動一邊思考；但一旦任務變難，例如要心算複雜乘法，身體活動和心理工作就會互相競爭有限資源。System 2 能控制注意力、維持思路、抵抗分心，但這些都需要努力。因此，人自然傾向遵守最小努力法則，選擇比較省力的心理路徑。",
+                    "summary": "人常常相信第一個浮現的答案。"
+          },
+          {
+                    "label": "The Lazy System 2",
+                    "english": "One of the main functions of System 2 is to monitor and control thoughts\nand  actions  “suggested”  by  System  1,  allowing  some  to  be  expressed\ndirectly in behavior and suppressing or modifying others.\n\nFor an example, here is a simple puzzle. Do not try to solve it but listen\n\nto your intuition:\n\nA bat and ball cost $1.10.\nThe bat costs one dollar more than the ball.\nHow much does the ball cost?\n\nA  number  came  to  your  mind.  The  number,  of  course,  is  10:  10¢.  The\ndistinctive  mark  of  this  easy  puzzle  is  that  it  evokes  an  answer  that  is\nintuitive, appealing, and wrong. Do the math, and you will see. If the ball\ncosts 10¢, then the total cost will be $1.20 (10¢ for the ball and $1.10 for\nthe bat), not $1.10. The correct answer is 5¢. It%\">5¢. is safe to assume\nthat the intuitive answer also came to the mind of those who ended up with\nthe correct number—they somehow managed to resist the intuition.\n\nShane Frederick and I worked together on a theory of judgment based\non  two  systems,  and  he  used  the  bat-and-ball  puzzle  to  study  a  central\nquestion: How closely does System 2 monitor the suggestions of System\n1? His reasoning was that we know a significant fact about anyone who\nsays that the ball costs 10¢: that person did not actively check whether the\nanswer was correct, and her System 2 endorsed an intuitive answer that it\ncould have rejected with a small investment of effort. Furthermore, we also\nknow that the people who give the intuitive answer have missed an obvious\nsocial  cue;  they  should  have  wondered  why  anyone  would  include  in  a\nquestionnaire a puzzle with such an obvious answer. A failure to check is\nremarkable  because  the  cost  of  checking  is  so  low:  a  few  seconds  of\nmental  work  (the  problem  is  moderately  difficult),  with  slightly  tensed\nmuscles and dilated pupils, could avoid an embarrassing mistake. People\nwho say 10¢ appear to be ardent followers of the law of least effort. People\nwho avoid that answer appear to have more active minds.\n\nMany  thousands  of  university  students  have  answered  the  bat-and-ball\npuzzle,  and  the  results  are  shocking.  More  than  50%  of  students  at\nHarvard, MIT, and Princeton ton gave the intuitive—incorrect—answer. At\nless selective universities, the rate of demonstrable failure to check was in\nexcess  of  80%.  The  bat-and-ball  problem  is  our  first  encounter  with  an\nobservation that will be a recurrent theme of this book: many people are\noverconfident,  prone  to  place  too  much  faith  in  their  intuitions.  They\napparently  find  cognitive  effort  at  least  mildly  unpleasant  and  avoid  it  as\nmuch as possible.\n\nNow I will show you a logical argument—two premises and a conclusion.\nTry to determine, as quickly as you can, if the argument is logically valid.\nDoes the conclusion follow from the premises?\n\nAll roses are flowers.\nSome flowers fade quickly.\nTherefore some roses fade quickly.\n\nA large majority of college students endorse this syllogism as valid. In fact\nthe  argument  is  flawed,  because  it  is  possible  that  there  are  no  roses\namong the flowers that fade quickly. Just as in the bat-and-ball problem, a\n\nplausible answer comes to mind immediately. Overriding it requires hard\nwork—the insistent idea that “it’s true, it’s true!” makes it difficult to check\nthe  logic,  and  most  people  do  not  take  the  trouble  to  think  through  the\nproblem.\n\nThis experiment has discouraging implications for reasoning in everyday\nlife. It suggests that when people believe a conclusion is true, they are also\nvery likely to believe arguments that appear to support it, even when these\narguments are unsound. If System 1 is involved, the conclusion comes first\nand the arguments follow.\n\nNext,  consider  the  following  question  and  answer  it  quickly  before\n\nreading on:\n\nHow many murders occur in the state of Michigan in one year?\n\nThe  question,  which  was  also  devised  by  Shane  Frederick,  is  again  a\nchallenge to System 2. The “trick” is whether the respondent will remember\nthat Detroit, a high-crime c thigh-crimeity, is in Michigan. College students\nin the United States know this fact and will correctly identify Detroit as the\nlargest city in Michigan. But knowledge of a fact is not all-or-none. Facts\nthat we know do not always come to mind when we need them. People\nwho  remember  that  Detroit  is  in  Michigan  give  higher  estimates  of  the\nmurder  rate  in  the  state  than  people  who  do  not,  but  a  majority  of\nFrederick’s  respondents  did  not  think  of  the  city  when  questioned  about\nthe  state.  Indeed,  the  average  guess  by  people  who  were  asked  about\nMichigan  is lower  than  the  guesses  of  a  similar  group  who  were  asked\nabout the murder rate in Detroit.\n\nBlame for a failure to think of Detroit can be laid on both System 1 and\nSystem  2.  Whether  the  city  comes  to  mind  when  the  state  is  mentioned\ndepends in part on the automatic function of memory. People differ in this\nrespect.  The  representation  of  the  state  of  Michigan  is  very  detailed  in\nsome  people’s  minds:  residents  of  the  state  are  more  likely  to  retrieve\nmany facts about it than people who live elsewhere; geography buffs will\nretrieve  more  than  others  who  specialize  in  baseball  statistics;  more\nintelligent\nrich\nrepresentations of most things. Intelligence is not only the ability to reason;\nit  is  also  the  ability  to  find  relevant  material  in  memory  and  to  deploy\nattention  when  needed.  Memory  function  is  an  attribute  of  System  1.\nHowever,  everyone  has  the  option  of  slowing  down  to  conduct  an  active\nsearch of memory for all possibly relevant facts—just as they could slow\ndown to check the intuitive answer in the bat-and-ball problem. The extent\nof deliberate checking and search is a characteristic of System 2, which\nvaries among individuals.\n\nindividuals  are  more\n\nthan  others\n\nto  have\n\nlikely\n\nflowers\n\nsyllogism,  and\n\nThe  bat-and-ball  problem,\n\nthe\nthe\nMichigan/Detroit  problem  have  something  in  common.  Failing  these\nminitests  appears  to  be,  at  least  to  some  extent,  a  matter  of  insufficient\nmotivation, not trying hard enough. Anyone who can be admitted to a good\nuniversity is certainly able to reason through the first two questions and to\nreflect about Michigan long enough to remember the major city in that state\nand  its  crime  problem.  These  students  can  solve  much  more  difficult\nproblems  when  they  are  not  tempted  to  accept  a  superficially  plausible\nanswer that comes readily to mind. The ease with which they are satisfied\nenough to stop thinking is rather troubling. “Lazy” is a harsh judgment about\nthe self-monitoring of these young people and their System 2, but it does\nnot seem to be unfair. Those who avoid the sin of intellectual sloth could be\ncalled  “engaged.”  They  are  more  alert,  more  intellectually  active,  less\nwilling to be satisfied with superficially attractive answers, more skeptical\nabout  their  intuitions.  The  psychologist  Keith  Stanovich  would  call  them\nmore rational.",
+                    "translation": "Kahneman 用經典的球棒與球問題說明 System 2 為什麼會偷懶。題目會自然引出『10 分』這個直覺答案，但只要稍微檢查就會發現正確答案是『5 分』。問題在於，很多人沒有花幾秒鐘驗算，而是讓 System 2 直接接受 System 1 產生的直覺答案。Kahneman 進一步指出，這不是單純的智力不足，而是監控與檢查是否啟動的問題。",
+                    "summary": "快答可能有效，也可能只是沒有啟動慢想。"
+          },
+          {
+                    "label": "The Associative Machine",
+                    "english": "To begin your exploration of the surprising workings of System 1, look at\nthe following words:\n\nBananas Vomit\n\nA lot happened to you during the last second or two. You experienced\nsome unpleasant images and memories. Your face twisted slightly in an\nexpression of disgust, and you may have pushed this book imperceptibly\nfarther away. Your heart rate increased, the hair on your arms rose a little,\nand  your  sweat  glands  were  activated.  In  short,  you  responded  to  the\ndisgusting word with an attenuated version of how you would react to the\nactual event. All of this was completely automatic, beyond your control.\n\nThere  was  no  particular  reason  to  do  so,  but  your  mind  automatically\nassumed  a  temporal  sequence  and  a  causal  connection  between  the\nwords bananas  and vomit, forming a sketchy scenario in which bananas\ncaused  the  sickness.  As  a  result,  you  are  experiencing  a  temporary\naversion to bananas (don’t worry, it will pass). The state of your memory\nhas changed in other ways: you are now unusually ready to recognize and\nrespond  to  objects  and  concepts  associated  with  “vomit,”  such  as  sick,\nstink, or nausea, and words associated with “bananas,” such as yellow and\nfruit, and perhaps apple and berries.\n\nVomiting  normally  occurs  in  specific  contexts,  such  as  hangovers  and\nindigestion.  You  would  also  be  unusually  ready  to  recognize  words\nthe  same  unfortunate  outcome.\nassociated  with  other  causes  of\nFurthermore,  your  System  1  noticed  the  fact  that  the  juxtaposition  of  the\ntwo  words  is  uncommon;  you  probably  never  encountered  it  before.  You\nexperienced mild surprise.\n\nThis complex constellation of responses occurred quickly, automatically,\nand  effortlessly.  You  did  not  will  it  and  you  could  not  stop  it.  It  was  an\noperation  of  System  1.  The  events  that  took  place  as  a  result  of  your\nseeing  the  words  happened  by  a  process  called  associative  activation:\nideas  that  have  been  evoked  trigger  many  other  ideas,  in  a  spreading\ncascade of activity in your brain. The essential feature of this complex set\nof mental events is its coherence. Each element is connected, and each\nsupports and strengthens the others. The word evokes memories, which\nevoke  emotions,  which  in  turn  evoke  facial  expressions  and  other\nreactions, such as a general tensing up and an avoidance tendency. The\n\nfacial expression and the avoidance motion intensify the feelings to which\nthey are linked, and the feelings in turn reinforce compatible ideas. All this\nhappens  quickly  and  all  at  once,  yielding  a  self-reinforcing  pattern  of\ncognitive,  emotional,  and  physical  responses  that  is  both  diverse  and\nintegrated—it has been called associatively coherent.\n\nIn a second or so you accomplished, automatically and unconsciously, a\nremarkable  feat.  Starting  from  a  completely  unexpected  event,  your\nSystem 1 made as much sense as possible of the situation—two simple\nwords,  oddly  juxtaposed—by  linking  the  words  in  a  causal  story;  it\nevaluated the possible threat (mild to moderate) and created a context for\nfuture  developments  by  preparing  you  for  events  that  had  just  become\nmore likely; it also created a context for the current event by evaluating how\nsurprising  it  was.  You  ended  up  as  informed  about  the  past  and  as\nprepared for the future as you could be.\n\nAn odd feature of what happened is that your System 1 treated the mere\nconjunction of two words as representations of reality. Your body reacted in\nan  attenuated  replica  of  a  reaction  to  the  real  thing,  and  the  emotional\nresponse and physical recoil were part of the interpretation of the event. As\ncognitive  scientists  have  emphasized  in  recent  years,  cognition  is\nembodied; you think with your body, not only with your brain.\n\nThe mechanism that causes these mental events has been known for a\nlong  time:  it  is  the  ass12;velyociation  of  ideas.  We  all  understand  from\nexperience that ideas follow each other in our conscious mind in a fairly\norderly  way.  The  British  philosophers  of  the  seventeenth  and  eighteenth\ncenturies  searched  for  the  rules  that  explain  such  sequences.  In An\nEnquiry  Concerning  Human  Understanding,  published  in  1748,  the\nScottish philosopher David Hume reduced the principles of association to\nthree:  resemblance,  contiguity  in  time  and  place,  and  causality.  Our\nconcept of association has changed radically since Hume’s days, but his\nthree principles still provide a good start.\n\nI will adopt an expansive view of what an idea is. It can be concrete or\nabstract, and it can be expressed in many ways: as a verb, as a noun, as\nan adjective, or as a clenched fist. Psychologists think of ideas as nodes in\na vast network, called associative memory, in which each idea is linked to\nmany others. There are different types of links: causes are linked to their\neffects  (virus\n green); things to\nthe  categories  to  which  they  belong  (banana\n  fruit).  One  way  we  have\nadvanced beyond Hume is that we no longer think of the mind as going\nthrough a sequence of conscious ideas, one at a time. In the current view\nof how associative memory works, a great deal happens at once. An idea\nthat has been activated does not merely evoke one other idea. It activates\n\n cold); things to their properties (lime\n\nmany ideas, which in turn activate others. Furthermore, only a few of the\nactivated  ideas  will  register  in  consciousness;  most  of  the  work  of\nassociative thinking is silent, hidden from our conscious selves. The notion\nthat  we  have  limited  access  to  the  workings  of  our  minds  is  difficult  to\naccept because, naturally, it is alien to our experience, but it is true: you\nknow far less about yourself than you feel you do.",
+                    "translation": "Kahneman 把 System 1 描述為聯想機器。人的心智會自動把文字、記憶、情緒、情境和預期連結起來，形成一串彼此激發的概念網絡。這種聯想很快，也常在意識之外完成，因此人會覺得某些答案、印象或感受是『自然浮現』的。聯想機器的優點是能快速理解情境；它的限制是，許多心理連結是在不知不覺中被啟動，人對自己心智運作的了解比自己感覺到的更少。",
+                    "summary": "直覺的快速來自聯想，而不是逐步推理。"
+          },
+          {
+                    "label": "Cognitive Ease",
+                    "english": "The  various  causes  of  ease  or  strain  have  interchangeable  effects.\nWhen  you  are  in  a  state  of  cognitive  ease,  you  are  probably  in  a  good\nmood, like what you see, believe what you hear, trust your intuitions, and\nfeel that the current situation is comfortably familiar. You are also likely to\nbe relatively casual and superficial in your thinking. When you feel strained,\nyou are more likely to be vigilant and suspicious, invest more effort in what\nyou are doing, feel less comfortable, and make fewer errors, but you also\nare less intuitive and less creative than usual.",
+                    "translation": "Kahneman 說明『認知輕鬆感』如何影響判斷。當人處於認知輕鬆狀態時，通常心情較好，喜歡眼前看到的事物，相信聽到的內容，信任自己的直覺，也覺得當下情境熟悉而舒適；但思考也可能比較隨意、比較表面。相反地，當人感到認知緊繃時，會更警覺、更懷疑，也會投入更多努力，雖然錯誤可能較少，但直覺與創造性也會降低。",
+                    "summary": "認知輕鬆會讓人更信任直覺，認知緊繃則會提高警覺與努力。"
+          },
+          {
+                    "label": "A Machine for Jumping to Conclusions",
+                    "english": "The great comedian Danny Kaye had a line that has stayed with me since\nmy adolescence. Speaking of a woman he dislikes, he says, “Her favorite\nposition is beside herself, and her favorite sport is jumping to conclusions.”\nThe  line  came  up,  I  remember,  in  the  initial  conversation  with  Amos\nTversky  about  the  rationality  of  statistical  intuitions,  and  now  I  believe  it\noffers  an  apt  description  of  how  System  1  functions.  Jumping  to\nconclusions is efficient if the conclusions are likely to be correct and the\ncosts  of  an  occasional  mistake  acceptable,  and  if  the  jump  saves  much\ntime  and  effort.  Jumping  to  conclusions  is  risky  when  the  situation  is\nunfamiliar,  the  stakes  are  high,  and  there  is  no  time  to  collect  more\ninformation.  These  are  the  circumstances  in  which  intuitive  errors  are\nprobable, which may be prevented by a deliberate intervention of System\n2.",
+                    "translation": "Kahneman 指出，System 1 很擅長迅速形成結論。如果結論很可能是正確的、偶爾犯錯的代價可以接受，而且快速結論能節省大量時間與努力，那麼跳到結論是有效率的；但當情境陌生、利害關係很高，而且沒有時間蒐集更多資訊時，跳到結論就很危險。這些正是直覺錯誤容易出現的情況，也正是需要 System 2 刻意介入的時候。",
+                    "summary": "人常在資訊不足時就覺得自己已經懂了。"
+          },
+          {
+                    "label": "How Judgments Happen",
+                    "english": "There is no limit to the number of questions you can answer, whether they\nare  questions  someone  else  asks  or  questions  you  ask  yourself.  Nor  is\nthere a limit to the number of attributes you can evaluate. You are capable\nof counting the number of capital letters on this page, comparing the height\nof the windows of your house to the one across the street, and assessing\nthe  political  prospects  of  your  senator  on  a  scale  from  excellent  to\ndisastrous.  The  questions  are  addressed  to  System  2,  which  will  direct\nattention  and  search  memory  to  find  the  answers.  System  2  receives\nquestions  or  generates  them:  in  either  case  it  directs  attention  and\nsearches  memory  to  find  the  answers.  System  1  operates  differently.  It\ncontinuously monitors what is going on outside and inside the mind, and\ncontinuously  generates  assessments  of  various  aspects  of  the  situation\nwithout  specific  intention  and  with  little  or  no  effort.  These basic\nassessments play an important role in intuitive judgment, because they are\neasily substituted for more difficult questions—this is the essential idea of\nthe heuristics and biases approach. Two other features of System 1 also\nsupport the substitution of one judgment for another. One is the ability to\ntranslate values across dimensions, which you do in answering a question\nthat most people find easy: “If Sam were as tall as he is intelligent, how tall\nwould he be?” Finally, there is the mental shotgun. An intention of System 2\nto  answer  a  specific  question  or  evaluate  a  particular  attribute  of  the\nsituation  automatically\nincluding  basic\nassessments.\n\ntriggers  other  computations,",
+                    "translation": "Kahneman 說明判斷如何產生。System 2 會接收或產生問題，然後引導注意力並搜尋記憶以尋找答案；System 1 則不同，它會持續監控外在世界與內在心智，並在沒有特定意圖、幾乎不費力的情況下，對情境的各種面向產生基本評估。這些基本評估在直覺判斷中很重要，因為它們很容易被拿來替代較困難的問題。System 1 還能把不同面向的價值互相轉換，並且會像心理散彈槍一樣，在回答一個特定問題時自動觸發其他相關計算。",
+                    "summary": "答案常先以直覺形式出現，再由慢想決定是否接受。"
+          },
+          {
+                    "label": "Answering an Easier Question",
+                    "english": "A  remarkable  aspect  of  your  mental  life  is  that  you  are  rarely  stumped.\nTrue, you occasionally face a question such as 17 × 24 = ? to which no\nanswer comes immediately to mind, but these dumbfounded moments are\nrare. The normal state of your mind is that you have intuitive feelings and\nopinions about almost everything that comes your way. You like or dislike\npeople  long  before  you  know  much  about  them;  you  trust  or  distrust\nstrangers  without  knowing  why;  you  feel  that  an  enterprise  is  bound  to\nsucceed without analyzing it. Whether you state them or not, you often have\nanswers  to  questions  that  you  do  not  completely  understand,  relying  on\nevidence that you can neither explain nor defend.\n\nSubstituting Questions\n\nI  propose  a  simple  account  of  how  we  generate  intuitive  opinions  on\ncomplex matters. If a satisfactory answer to a hard question isebr ques D\nnot found quickly, System 1 will find a related question that is easier and\nwill  answer  it.  I  call  the  operation  of  answering  one  question  in  place  of\nanother substitution. I also adopt the following terms:\n\nThe target question is the assessment you intend to produce.\nThe heuristic question is the simpler question that you answer instead.\n\nThe  technical  definition  of heuristic is a simple procedure that helps find\nadequate, though often imperfect, answers to difficult questions. The word\ncomes from the same root as eureka.\n\nThe idea of substitution came up early in my work with Amos, and it was\nthe core of what became the heuristics and biases approach. We asked\nourselves  how  people  manage  to  make  judgments  of  probability  without\nknowing  precisely  what  probability  is.  We  concluded  that  people  must\nsomehow simplify that impossible task, and we set out to find how they do\nit.  Our  answer  was  that  when  called  upon  to  judge  probability,  people\nactually  judge  something  else  and  believe  they  have  judged  probability.\nSystem 1 often makes this move when faced with difficult target questions,\nif the answer to a related and easier heuristic question comes readily to\nmind.\n\nSubstituting one question for another can be a good strategy for solving\ndifficult  problems,  and  George  Pólya  included  substitution  in  his  classic\n\nHow  to  Solve  It:  “If  you  can’t  solve  a  problem,  then  there  is  an  easier\nproblem you can solve: find it.” Pólya’s heuristics are strategic procedures\nthat  are  deliberately  implemented  by  System  2.  But  the  heuristics  that  I\ndiscuss  in  this  chapter  are  not  chosen;  they  are  a  consequence  of  the\nmental  shotgun,  the  imprecise  control  we  have  over  targeting  our\nresponses to questions.\n\nConsider the questions listed in the left-hand column of table 1. These\nare difficult questions, and before you can produce a reasoned answer to\nany of them you must deal with other difficult issues. What is the meaning\nof  happiness?  What  are  the  likely  political  developments  in  the  next  six\nmonths? What are the standard sentences for other financial crimes? How\nstrong\nfaces?  What  other\nenvironmental or other causes should be considered? Dealing with these\nquestions  seriously  is  completely  impractical.  But  you  are  not  limited  to\nperfectly reasoned answers to questions. There is a heuristic alternative to\ncareful reasoning, which sometimes works fairly well and sometimes leads\nto serious errors.\n\nthe  competition\n\nthe  candidate\n\nthat\n\nis\n\nTarget Question\n\nHeuristic Question\n\nHow  much  would  you  contribute  to\nsave an endangered species?\n\nHow much emotion do I feel when\nI think of dying dolphins?\n\nHow happy are you with your life\n\nthese days?\n\nWhat is my mood right now?\n\nHow  popular  is  the  president  right\nnow?\n\nHow popular will the president be\nsix months from now?\n\nHow  should  financial  advisers  who\nprey on the elderly be punished?\n\nHow much anger do I feel when I\nthink of financial predators?\n\nThis woman is running for the primary.\nHow far will she go in politics?\nTable 1\n\nDoes  this  woman  look  like  a\npolitical winner?\n\nThe mental shotgun makes it easy to generate quick answers to difficult\nquestions  without  imposing  much  hard  work  on  your  lazy  System  2.  The\n\nright-hand counterpart of each of the left-hand questions is very likely to be\nevoked  and  very  easily  answered.  Your  feelings  about  dolphins  and\nfinancial crooks, your current mood, your impressions of the political skill of\nthe primary candidate, or the current standing of the president will readily\ncome to mind. The heuristic questions provide an off-the-shelf answer to\neach of the difficult target questions.\n\nSomething is still missing from this story: the answers need to be fitted\nto the original questions. For example, my feelings about dying dolphins\nmust  be  expressed  in  dollars.  Another  capability  of  System  1,  intensity\nmatching, is available to solve that problem. Recall that both feelings and\ncontribution  dollars  are  intensity  scales.  I  can  feel  more  or  less  strongly\nabout dolphins and there is a contribution that matches the intensity of my\nfeelings.  The  dollar  amount  that  will  come  to  my  mind  is  the  matching\namount.  Similar  intensity  matches  are  possible  for  all  the  questions.  For\nexample,  the  political  skills  of  a  candidate  can  range  from  pathetic  to\nextraordinarily  impressive,  and  the  scale  of  political  success  can  range\nfrom the low of “She will be defeated in the primary” to a high of “She will\nsomeday be president of the United States.”\n\nThe automatic processes of the mental shotgun and intensity matching\noften make available one or more answers to easy questions that could be\nmapped  onto  the  target  question.  On  some  occasions,  substitution  will\noccur  and  a  heuristic  answer  will  be  endorsed  by  System  2.  Of  course,\nSystem 2 has the opportunity to reject this intuitive answer, or to modify it\nby incorporating other information. However, a lazy System 2 often follows\nthe  path  of  least  effort  and  endorses  a  heuristic  answer  without  much\nscrutiny of whether it is truly appropriate. You will not be stumped, you will\nnot have to work very her р wheard, and you may not even notice that you\ndid  not  answer  the  question  you  were  asked.  Furthermore,  you  may  not\nrealize that the target question was difficult, because an intuitive answer to\nit came readily to mind.",
+                    "translation": "Kahneman 說明，人很少真正被問題難倒；即使問題很複雜，心中也常會浮現直覺感受與意見。當人無法快速找到困難問題的滿意答案時，System 1 會尋找一個相關但比較容易的問題來回答。Kahneman 稱這種用一個問題取代另一個問題的運作為替代。原本想回答的問題是 target question，實際回答的簡單問題是 heuristic question。這種替代有時能幫助人處理複雜問題，但也可能讓 System 2 在沒有充分檢查的情況下接受直覺答案，使人沒有察覺自己其實沒有回答原本被問的問題。",
+                    "summary": "System 1 會用較容易的捷思問題替代困難問題，System 2 有時會直接接受這個直覺答案。"
+          }
+],
+        thesis: [
+          "本論文研究 Kahoot! 融入自然科教學，學生的即時答題資料包含正確性與反應速度。Kahneman 可以協助把這些資料解釋成作答歷程，而不只是成績。",
+          "在研究設計上，雙系統理論可以支持本論文討論時間壓力、競賽感與即時回饋如何影響學生的答題策略。",
+          "在結果討論上，若某些題目出現快速且正確的作答，可以討論是否代表概念熟練或自動化；若出現快速且錯誤的作答，則可能連到直覺偏誤或未充分啟動慢思。"
+        ]
+      },
+      wise: {
+        shortName: "Wise",
+        title: "Wise (2017)",
+        subtitle: "Rapid-Guessing Behavior: Its Identification, Interpretation, and Implications",
+        file: "wise_2017_rapid_guessing.pdf",
+        meta: ["教育測量文獻", "反應時間", "rapid guessing"],
+        summary: [
+          "Wise (2017) 聚焦於測驗中的 快速猜答(rapid guessing)，也就是受試者在非常短的時間內完成作答，短到不太可能真正閱讀、理解題目並進入解題歷程。這篇文獻的重要性在於，它提醒研究者不要把所有作答都直接視為能力表現，因為有些反應可能反映的是低投入、猜答或未充分參與測驗。",
+          "文章的核心觀點是：反應時間不只是附屬資料，而是判斷作答品質的重要線索。若某一題的作答時間低於合理解題所需時間，該反應就可能被標記為 快速猜答(rapid guessing)。這種作答即使被計入總分，也不一定能代表學生真正理解或不理解該題內容。",
+          "這篇文獻也指出，快速猜答(rapid guessing) 會影響測驗效度。若研究者忽略快速猜答(rapid guessing)，測驗分數可能混入能力以外的因素，例如動機不足、低風險測驗情境、注意力不足或對測驗不投入。如此一來，分數就不再單純反映原本想測量的知識、能力或學習成果。",
+          "放在 Kahoot! 情境中，Wise 的觀點特別重要，因為 Kahoot! 本身鼓勵速度、競賽與即時反應。學生快速作答可能是熟練，也可能是為了搶分而快速猜測。因此，本論文若能結合作答正確性與反應時間，就能更細緻地區分有效解題、快速直覺反應與可能的低投入作答。",
+          "對本報告而言，Wise (2017) 可以和 Kahneman 形成互補：Kahneman 提供快速作答背後的心理機制，Wise 則提供如何在測驗資料中辨識與處理快速猜答(rapid guessing)的測量觀點。兩者結合後，可以支撐本論文不只看 Kahoot! 成績，也分析學生的作答歷程與資料效度。"
+        ],
+        framework: [
+          { heading: "第一層：作答行為的區分", body: "Wise 的研究架構首先把測驗作答分成兩種不同性質的行為：一種是 解題作答(solution behavior)，也就是學生投入足夠時間閱讀題目、理解內容並嘗試解題；另一種是 快速猜答行為(rapid-guessing behavior)，也就是作答時間短到不太可能經過真正解題。這個區分很重要，因為兩種行為即使都留下選項答案，代表的心理歷程與資料意義卻不同。" },
+          { heading: "第二層：以反應時間辨識 快速猜答(rapid guessing)", body: "文章的第二層架構是利用反應時間建立辨識依據。若某一題的作答時間低於合理解題所需的門檻，研究者就可以懷疑該反應不是有效解題，而是快速猜答(rapid guessing)或低投入作答。這裡的重點不是說所有短時間作答都無效，而是要用反應時間作為資料品質判斷的線索。" },
+          { heading: "第三層：解釋快速猜答(rapid guessing)的意義", body: "Wise 進一步指出，快速猜答(rapid guessing) 不應直接被解釋為學生能力不足。它更可能反映測驗投入不足、動機較低、測驗風險較低、注意力不足，或學生對該測驗情境沒有足夠重視。換句話說，快速猜答(rapid guessing)是測驗行為與測驗情境交互作用的結果，而不只是答錯本身。" },
+          { heading: "第四層：測量效度與資料處理", body: "最後一層是測量與效度意涵。如果 快速猜答(rapid guessing) 沒有被辨識，總分或學習成效估計可能混入低投入因素，導致研究者誤判學生能力。文章因此提醒研究者在分析測驗結果時，應同時考慮正確性與反應時間，必要時標記、排除或另外分析 快速猜答(rapid-guessing) 反應。" }
+        ],
+        method: [
+          "資料來源有兩組，皆來自 NWEA MAP Growth 閱讀測驗(MAP Growth Reading)。第一組是 測驗事件資料集(Test Event Data Set)，包含 2013-2014 學年度美國單一州、2-11 年級的 415,437 筆 Reading 測驗事件；每題皆為四選一。第二組是 題目資料集(Item Data Set)，從 MAP Growth 閱讀測驗(MAP Growth Reading) 題庫任選六題，每一題至少被施測 15,000 次，實際每題學生反應數介於 15,092 到 19,878 筆。",
+          "核心分類方法是先為每一題設定反應時間門檻(time threshold)，再將單題反應分為 解題作答(solution behavior) 與 快速猜答行為(rapid-guessing behavior)。若某題作答時間低於該題門檻，代表作答時間短到不足以閱讀、理解並選答，因此歸為 快速猜答(rapid guessing)；若高於或等於門檻，則歸為 解題作答(solution behavior)。作者強調，任何門檻都可能產生誤判，因此門檻選擇本身就是測量判斷。",
+          "Wise 具體使用並示範 常模門檻法(normative threshold method)。計算方式是：單題反應時間門檻(time threshold) = 該題平均作答時間的 10%，但最高不超過 10 秒。也就是若某題平均作答時間為 94 秒，10% 為 9.40 秒，門檻就是 9.40 秒；若 10% 超過 10 秒，仍以 10 秒作為上限。這個方法適合大型 電腦化適性測驗(CAT) 題庫，因為只需要每題的平均反應時間就能計算門檻。",
+          "作者用兩題示範反應時間與正確率如何共同檢查門檻。由於短時間反應的樣本較少，作者計算重疊 3 秒區間的移動平均正確率(moving average accuracy)；例如 5 秒位置的值，是 4 秒、5 秒、6 秒三個時間點正確率的加權平均。題目 1(Item 1) 的正確率大約到 10 秒後才穩定上升，常模門檻(normative threshold) 為 9.40 秒；題目 2(Item 2) 的正確率約 7 秒後開始上升，常模門檻(normative threshold) 為 6.74 秒。",
+          "整體投入程度用 反應時間投入度(RTE, response time effort) 計算。反應時間投入度(RTE) 的公式是：反應時間投入度(RTE) = 解題作答(solution behavior) 的題數 / 測驗中已施測的總題數。反應時間投入度(RTE) = 1.0 表示整場測驗沒有被標記為 快速猜答(rapid guessing) 的反應；反應時間投入度(RTE) 越低，代表 快速猜答(rapid guessing) 比例越高。作者再依 反應時間投入度(RTE) 分組，比較各組 解題作答(solution behavior) 與 快速猜答(rapid guessing) 的平均作答時間、平均正確率，以及反應是否提供心理計量資訊。",
+          "文章也檢查 快速猜答(rapid guessing) 是否只是隨機亂選。作者在 測驗事件資料集(Test Event Data Set) 中選取出現 8 到 12 次 快速猜答(rapid guesses) 的測驗事件，計算每位受試者在快速猜答(rapid guessing)時實際選過多少種選項位置 A-D；另針對 反應時間投入度(RTE) < .40 的高度低投入測驗事件，觀察最後 10 題中的 快速猜答(rapid guesses) 是否集中在單一選項，藉此判斷快速猜答(rapid guessing)的第二步選項選擇是否完全隨機或只是固定按同一個選項。"
+        ],
+        results: [
+          "表 1(Table 1) 顯示，解題作答(solution behavior) 與 快速猜答(rapid guessing) 的作答時間差距非常大。反應時間投入度(RTE) = 1.0 組有 316,319 筆測驗事件，解題作答(solution behavior) 平均 82.88 秒。反應時間投入度(RTE) 介於 .80 到 1.0 的 90,998 筆事件中，解題作答(solution behavior) 平均 67.17 秒，快速猜答(rapid guessing) 平均 4.82 秒；反應時間投入度(RTE) 介於 .60 到 .80 的 11,248 筆事件中，兩者分別為 65.67 秒與 3.02 秒；反應時間投入度(RTE) 介於 .40 到 .60 的 2,769 筆事件中，兩者為 75.83 秒與 2.10 秒；反應時間投入度(RTE) < .40 的 534 筆事件中，解題作答(solution behavior) 平均 110.88 秒，快速猜答(rapid guessing) 只有 1.40 秒，前者約為後者的 79 倍。",
+          "正確率也呈現兩種行為的差異。表 1(Table 1) 中，解題作答(solution behavior) 的平均正確率大致維持在 .50 到 .56：反應時間投入度(RTE) = 1.0 為 .50，.80-.99 為 .50，.60-.79 為 .53，.40-.59 為 .56，反應時間投入度(RTE) < .40 為 .55。快速猜答(rapid guessing) 的平均正確率則接近四選一隨機猜測的 .25：.80-.99 組為 .25，.60-.79 組為 .26，.40-.59 組為 .27，反應時間投入度(RTE) < .40 組為 .27。",
+          "圖 3(Figure 3) 的結果顯示，解題作答(solution behavior) 具有心理計量資訊：六題中，受試者閱讀能力五分位越高，正確率越高，呈現單調上升。快速猜答(rapid guessing) 則幾乎沒有這種正向關係，表示快速猜答(rapid guessing)下的答題結果幾乎不能反映受試者在閱讀能力構念上的位置。",
+          "表 2(Table 2) 顯示六題的門檻與 快速猜答(rapid guessing) 比例。題目 1(Item 1) 門檻 9.40 秒、快速猜答(rapid guesses) 佔 4%；題目 2(Item 2) 門檻 6.74 秒、佔 3%；題目 3(Item 3) 門檻 7.06 秒、佔 3%；題目 4(Item 4) 門檻 5.03 秒、佔 1%；題目 5(Item 5) 門檻 5.09 秒、佔 2%；題目 6(Item 6) 門檻 4.66 秒、佔 1%。這些門檻皆由 常模門檻法(normative threshold method)，以題庫資料的平均作答時間 10% 計算而來。",
+          "表 2(Table 2) 也顯示 快速猜答(rapid guessing) 的正確率會因正確答案位置而變動。解題作答(solution behavior) 下，每題正確選項都是最常被選的選項，例如 題目 4(Item 4) 正確選項 B 被選 70%、題目 5(Item 5) 正確選項 A 被選 64%。快速猜答(rapid guessing) 下則幾乎總是 B 最常被選、D 最少被選，因此正確答案若在 B，快速猜答(rapid guessing)正確率會偏高；題目 4(Item 4) 正確答案為 B，快速猜答(rapid guessing) 正確率為 34%，但 題目 1(Item 1) 與 題目 6(Item 6) 正確答案為 D，快速猜答(rapid guessing) 正確率只有 14% 與 12%。",
+          "快速猜答(rapid guessing) 並不是完全固定按同一個選項。作者分析出現 8 到 12 次 快速猜答(rapid guesses) 的測驗事件，發現 56% 的情況下四個選項位置 A-D 都曾被選到，91% 的情況下至少選過三種選項，只有 1% 的情況只選同一個位置。對 反應時間投入度(RTE) < .40 的高度低投入事件，在最後 10 題的 快速猜答(rapid guesses) 中，至少選過三種選項位置的比例仍有 76%。這表示快速猜答(rapid guessing)雖然很短，但通常仍是快速直覺選擇，而不是純粹機械式按同一鍵。",
+          "結論上，作者主張 快速猜答(rapid guessing) 不應納入計分，因為它不構成有效測量。文中指出，極端情況下 MAP Growth 測驗(MAP Growth) 分數可能被 快速猜答(rapid guessing) 扭曲達四個 洛吉特(logits) 或更多；使用排除 快速猜答(rapid guesses) 的計分方法，可以大幅降低這種偏誤。"
+        ],
+        sections: [
+          { label: "Research Origins", english: "The article develops from the need to distinguish real solution behavior from responses made too quickly to represent genuine problem solving.", translation: "文章的出發點是區分真正解題與過快作答。當作答時間短到不可能支持解題歷程時，該反應就不應被直接當成能力表現。", summary: "快速猜答(rapid guessing) 是測量效度問題，不只是答錯問題。" },
+          { label: "Identifying Rapid Guessing", english: "Response-time thresholds are used to flag responses that are too rapid to be considered solution behavior.", translation: "研究者可以用反應時間門檻(time threshold)標記過快反應。低於門檻的作答可能代表快速猜答(rapid guessing)或低投入，而不是有效解題。", summary: "辨識方法的核心是反應時間門檻(time threshold)。" },
+          { label: "Interpretation", english: "Rapid guessing is often interpreted as insufficient test-taking engagement rather than direct evidence of low ability.", translation: "快速猜答(rapid guessing) 通常被解釋為測驗投入不足，而不是直接代表學生能力不足。", summary: "快錯可能是不投入，不一定是不會。" },
+          { label: "Implications", english: "If rapid guessing is ignored, scores can be contaminated and score interpretations can become weaker.", translation: "如果忽略 快速猜答(rapid guessing)，分數會混入低投入作答，使測驗結果的解釋效度下降。", summary: "反應時間是資料品質與效度的重要線索。" },
+          { label: "Closing Comments", english: "Researchers should plan how response-time data will be used, especially in low-stakes or game-like assessment contexts.", translation: "研究者應事先規劃如何使用反應時間資料，尤其是在低風險或遊戲化評量情境中。", summary: "這能直接連到 Kahoot! 的時間壓力與遊戲化作答。" }
+        ],
+        thesis: [
+          "Wise (2017) 可以直接支撐本論文對 Kahoot! 作答資料的處理。Kahoot! 會留下答題正確性與反應時間，因此可以討論哪些反應可能是有效解題，哪些反應可能只是快速猜答(rapid guessing)。",
+          "在研究方法上，可引用 Wise 說明為什麼不能只看答對率，還要考慮反應時間與作答投入。",
+          "在結果討論上，若某些學生或題目出現大量極短時間作答，就可以用 快速猜答(rapid guessing) 的觀點提醒：這些資料可能影響學習成效判讀，需要謹慎解釋。"
+        ]
+      }
+    };
+
+    const authorProfiles = {
+      kahneman: {
+        meta: ["Nobel 官方資料", "判斷與決策", "行為經濟學"],
+        blocks: [
+          {
+            heading: "作者背景",
+            body: "Daniel Kahneman（1934 年 3 月 5 日至 2024 年 3 月 27 日）是心理學家，也是判斷與決策研究的重要代表人物。諾貝爾獎官方資料列出，他在 2002 年獲得瑞典央行紀念諾貝爾經濟學獎，得獎時任職於 Princeton University。得獎理由是他把心理學研究的洞見整合進經濟科學，特別是人類在不確定情境下的判斷與決策。"
+          },
+          {
+            heading: "權威性與文獻位置",
+            body: "Kahneman 的重要性在於，他讓心理學中的直覺、偏誤、注意力與不確定決策研究，成為經濟學、教育評量與行為科學都能引用的理論基礎。《Thinking, Fast and Slow》不是單一實驗，而是將他與相關研究者長期累積的判斷與決策研究整理成可被課堂理解的理論語言。"
+          },
+          {
+            heading: "放進本報告的理由",
+            body: "本報告使用 Kahneman，是為了說明 Kahoot! 中的快速作答不能只被解釋成『很會』或『亂猜』。雙系統理論可以幫助聽眾理解：快速反應可能來自熟練後的自動化，也可能來自直覺過早下結論；而慢速反應則可能代表 系統二(System 2) 介入檢查、推理或修正。"
+          }
+        ],
+        sources: [
+          { label: "The Nobel Prize｜Daniel Kahneman Facts", url: "https://www.nobelprize.org/prizes/economic-sciences/2002/kahneman/facts/" }
+        ]
+      },
+      wise: {
+        meta: ["Crossref DOI metadata", "Educational Measurement", "反應時間"],
+        blocks: [
+          {
+            heading: "作者與出版資訊",
+            body: "Crossref 的 DOI 後設資料顯示，〈Rapid-Guessing Behavior: Its Identification, Interpretation, and Implications〉作者為 Steven L. Wise，作者機構為 NWEA。文章刊登於 Wiley 出版的 Educational Measurement: Issues and Practice，第 36 卷第 4 期，頁 52-61，線上出版日期為 2017 年 8 月 14 日。"
+          },
+          {
+            heading: "文獻權威性",
+            body: "這篇文章聚焦在電腦化測驗中如何利用反應時間辨識 快速猜答(rapid guessing)。Crossref 後設資料顯示，此文的 is-referenced-by count 為 192，對 快速猜答(rapid guessing) 與測驗投入研究而言，是具有明顯引用足跡的核心測量文獻。"
+          },
+          {
+            heading: "放進本報告的理由",
+            body: "本論文研究 Kahoot! 融入自然科教學，而 Kahoot! 同時留下正確性與反應時間。Wise 的文獻可以提供方法論提醒：極短作答時間不一定代表真正理解或不理解，也可能代表低投入或快速猜答(rapid guessing)。因此它能補強本論文對資料效度、作答投入與快速反應的解釋。"
+          }
+        ],
+        sources: [
+          { label: "Crossref DOI record｜10.1111/emip.12165", url: "https://api.crossref.org/works/10.1111/emip.12165" },
+          { label: "DOI / Wiley article page", url: "https://doi.org/10.1111/emip.12165" }
+        ]
+      }
+    };
+
+    const rewrittenSectionText = {
+      kahneman: {
+        "Introduction": {
+          translation: "每位作者大概都會想像一種情境：讀者在那裡會因讀過他的作品而受益。對我來說，那個情境就是辦公室茶水間，人們在那裡交換意見、談論別人的判斷與選擇。為什麼要在意這些閒談？因為辨認並命名別人的錯誤，通常比看見自己的錯誤容易得多。要理解判斷與選擇，需要比日常語言更豐富、更精確的詞彙。人們所犯的錯誤有一些可辨認的固定模式，這些系統性錯誤就是偏誤；如果有適當的診斷名稱，就更容易預期、辨認並理解它們。本書的目標，是提供一套更精確的語言，幫助人們辨認和理解自己與他人在判斷和選擇中的錯誤；在某些情況下，準確診斷也可能提示減少錯誤傷害的方法。",
+          summary: "本書要提供一套能辨認、命名並討論判斷錯誤的語言。"
+        },
+        "Origins": {
+          translation: "本書呈現的是我目前對判斷與決策的理解，這種理解受到近幾十年心理學發現的形塑。核心想法可以追溯到 1969 年的一次課堂討論。當時我和 Amos Tversky 開始思考：人是否是好的直覺統計學家？我們很快得到較否定的答案。即使多年教授和使用統計，我們也沒有形成可靠的小樣本直覺；我們太容易相信證據不足的研究結果，也傾向在自己的研究中收集太少觀察資料。後來對專家研究者的調查也顯示，他們同樣高估小樣本研究被成功重複的可能性。這段合作逐漸發展成對直覺判斷的研究：我們不是在尋找統計問題的正確答案，而是在找出人們第一個浮現、即使知道可能錯仍然想採用的直覺答案。",
+          summary: "直覺統計常有系統性錯誤，這成為捷思與偏誤研究的起點。"
+        },
+        "Where we are now": {
+          translation: "早期的捷思與偏誤研究確實大量關注直覺錯誤，但直覺並不只會出錯。專家的直覺在某些條件下可以非常準確：環境必須有足夠穩定的規律可供學習，而且練習之後必須能得到快速而明確的回饋。消防員、棋手、醫師或護理師在熟悉情境中的快速判斷，往往來自長期經驗所形成的辨識能力。相反地，如果環境缺乏穩定規律，或者回饋稀少、延遲或不明確，直覺就比較不可靠，也更容易受到捷思和偏誤影響。",
+          summary: "直覺可能準確，也可能偏誤；關鍵在於環境規律與回饋品質。"
+        },
+        "What Comes Next": {
+          translation: "本書分為五個部分。第一部分呈現判斷與選擇的雙系統取向，說明 System 1 的自動運作與 System 2 的受控運作之間的差異。第二部分討論捷思與偏誤，說明困難問題如何被較容易的問題取代。第三部分處理過度自信，尤其是人們對自己理解與預測能力的過度信任。第四部分轉向選擇，討論決策在風險與不確定情境中的心理特徵。第五部分則討論兩個自我：經驗自我與記憶自我，以及它們如何影響人們對幸福與生活的判斷。",
+          summary: "全書由雙系統開始，接著討論偏誤、過度自信、選擇與兩個自我。"
+        },
+        "The Characters of the Story": {
+          translation: "如果看見一張生氣女性的臉，你會立刻知道她正在生氣，也能預期她可能會說出不友善的話。這種理解自動發生，幾乎不需要努力。相反地，當你面對 17 乘以 24 這樣的乘法問題時，你知道自己可以算出答案，但不會立刻知道答案是什麼。你必須選擇是否投入心力，並以一連串步驟進行計算。這兩個例子顯示，心智活動有兩種不同樣貌：有些運作迅速、自動、毫不費力；有些運作緩慢、刻意，並且需要注意力。",
+          summary: "有些思考自動發生，有些思考需要刻意控制與努力。"
+        },
+        "Two Systems": {
+          translation: "我採用 Keith Stanovich 和 Richard West 最初提出的術語，把心智中的兩套運作稱為 System 1 和 System 2。System 1 自動而快速地運作，幾乎不需要努力，也沒有自主控制的感覺。System 2 則把注意力分配給需要努力的心理活動，包括複雜計算；System 2 的運作常伴隨主體感、選擇感與專注感。當我們想到自己時，通常認同的是 System 2，也就是有意識、會推理、會形成信念和做出選擇的自我。然而，本書的主角其實是自動運作的 System 1：它毫不費力地產生印象和感受，這些印象和感受成為 System 2 明確信念與刻意選擇的主要來源。",
+          summary: "System 1 快速自動，System 2 費力受控；許多信念與選擇源自 System 1。"
+        },
+        "Plot Synopsis": {
+          translation: "兩個系統的互動是本書反覆出現的主題。只要我們清醒，System 1 和 System 2 都是活躍的。System 1 自動運作，System 2 通常處在舒適的低努力模式，只動用一小部分能力。System 1 持續向 System 2 提出建議：印象、直覺、意圖與感受。如果 System 2 接受這些建議，印象和直覺就會變成信念，衝動就會變成自願行動。多數時候，一切運作順利，System 2 幾乎不加修改地採納 System 1 的建議。當 System 1 遇到困難，或偵測到違反既有世界模型的事件，System 2 才會被動員起來，投入更細緻、更具體的處理。",
+          summary: "System 1 持續提出建議；System 2 通常接受，只有困難或衝突時才加強介入。"
+        },
+        "Conflict": {
+          translation: "有些任務會在兩個系統之間產生衝突。當你看到文字時，閱讀會自動發生；但如果任務要求你不要讀字，而是回答文字的位置或大小寫，你就會感到干擾、變慢，甚至結巴。你會經驗到一種衝突：一邊是你刻意想完成的任務，另一邊是自動反應在干擾它。自動反應與控制意圖之間的衝突在生活中很常見。System 2 的任務之一，就是克服 System 1 的衝動；換句話說，System 2 負責自我控制。",
+          summary: "System 2 的任務之一，是克服 System 1 的自動衝動並維持自我控制。"
+        },
+        "Illusions": {
+          translation: "為了理解 System 1 的自主性，以及印象與信念之間的差別，可以看視覺錯覺的例子。即使你已經用尺量過，知道兩條線其實一樣長，你仍然會看見其中一條比較長。你可以選擇相信測量結果，但無法阻止 System 1 持續產生錯覺。抵抗錯覺的唯一方法，是學會不信任某些情境下的直覺印象，並記得自己知道的規則。思想中也有類似的認知錯覺。即使知道某些判斷容易出錯，直覺印象仍可能持續存在；因此，人不能期待單靠意志讓 System 1 關閉，只能學會辨認容易出錯的情境，並在必要時讓 System 2 介入。",
+          summary: "知道錯覺存在，不代表直覺印象會消失；只能學會辨認並修正。"
+        },
+        "Useful Fictions": {
+          translation: "你被邀請把兩個系統想像成心智中的行動者，各自有個性、能力與限制。這種說法在專業圈中看起來有問題，因為它像是在用人頭腦裡的小人來解釋人的思想和行動。不過，說「System 2 計算乘積」的目的不是解釋，而是描述。它是一種簡寫，意思是：心算是一種自願活動，需要努力，不應該在左轉進入繁忙車流時進行，並且會伴隨瞳孔放大與心跳加快。System 1 和 System 2 並不是標準意義上的系統，也不是大腦中某個固定區域；它們是虛構角色。這些角色有用，是因為人更容易理解以行動者為主詞的句子，也更容易記住關於行動者的故事。",
+          summary: "System 1 與 System 2 是方便理解判斷與選擇的理論角色，不是實際腦區。"
+        },
+        "Attention and Effort": {
+          translation: "如果這本書被拍成電影，System 2 會是一個相信自己是主角的配角。System 2 的定義特徵是：它的運作需要努力；它的主要特徵之一是懶惰，也就是不願投入超過必要的努力。結果，System 2 以為由自己選擇的思想和行動，常常其實受到故事中心角色 System 1 的引導。不過，有些重要任務只有 System 2 能完成，因為它們需要努力與自我控制，需要克服 System 1 的直覺和衝動。",
+          summary: "System 2 費力且懶惰，但在需要自我控制與克服直覺衝動時不可或缺。"
+        },
+        "Mental Effort": {
+          translation: "若想體驗 System 2 全力運作，可以嘗試 Add-1 或 Add-3 這類任務。你必須記住一串數字，依照規則轉換每個數字，維持固定節奏，並在短時間內回報答案。這類任務會迅速把人的認知能力推到極限。瞳孔大小能忠實記錄心理努力的變化：當任務需求增加時，瞳孔會放大；當答案找到或放棄時，瞳孔會收縮。心理努力像有限的能量，System 2 也像有限容量的系統，會把注意力優先分配給最重要的活動。隨著技能熟練，完成同一任務所需的能量會下降；一般而言，人會傾向選擇最不費力的行動路徑。",
+          summary: "費力思考會消耗有限注意力，且能透過瞳孔變化等生理反應被觀察。"
+        },
+        "The Lazy Controller": {
+          translation: "System 2 也有自己的自然速度。一般情況下，監控周遭環境或心中想法只需要很少努力，就像散步一樣。人通常可以一邊舒服地走路一邊思考；但在極端情況下，走路與思考會競爭 System 2 的有限資源。當任務變得困難，例如必須立刻心算 23 乘以 78，人通常會停下腳步。維持連貫思路、進行費力思考、抵抗分心，都需要自我控制。人多半會避免心理超載，並傾向遵守最小努力法則。",
+          summary: "System 2 的注意力有限，人自然傾向避免不必要的心理努力。"
+        },
+        "The Lazy System 2": {
+          translation: "球棒與球總共 1.10 美元，球棒比球貴 1 美元。球多少錢？這個問題會自然引出一個直覺答案：10 分。但這個答案是錯的；如果球是 10 分，球棒就是 1.10 美元，總共會是 1.20 美元。正確答案是 5 分。許多人會接受最先浮現的直覺答案，而沒有花幾秒鐘檢查。這顯示 System 2 有時會直接認可 System 1 的建議，而沒有進行必要監控。這不是單純能力不足，而是懶惰的 System 2 沒有啟動檢查。",
+          summary: "直覺答案很容易被接受，除非 System 2 願意投入檢查。"
+        },
+        "The Associative Machine": {
+          translation: "看到兩個詞，例如「香蕉」和「嘔吐」，心智會立刻自動地把它們連結起來。你沒有刻意這麼做，也無法阻止它發生。這是一種 System 1 的運作，稱為聯想啟動：被喚起的想法會觸發許多其他想法，在腦中形成擴散的活動。文字喚起記憶，記憶喚起情緒，情緒又喚起表情、身體反應與迴避傾向。所有這些都快速、同時發生，形成一種彼此支持的認知、情緒與身體反應模式。聯想記憶像一張龐大網絡，每個想法都和許多其他想法相連；大部分聯想思考是在意識之外安靜完成的。人對自己心智運作的了解，遠比自己感覺到的少。",
+          summary: "System 1 透過聯想啟動快速建構意義，而多數過程不進入意識。"
+        },
+        "Cognitive Ease": {
+          translation: "輕鬆與緊繃的各種來源會產生可互換的效果。處在認知輕鬆狀態時，人可能心情較好，喜歡眼前看到的事物，相信聽到的內容，信任自己的直覺，也覺得當下情境熟悉而舒適。這時，人也比較可能以較隨意、較表面的方式思考。相反地，當人感到認知緊繃時，會更警覺、更懷疑，會在正在做的事情上投入更多努力，感到較不舒服，犯錯也較少；但也會比平常更不直覺、更不具創造力。",
+          summary: "認知輕鬆會讓人更信任直覺，認知緊繃則會提高警覺與努力。"
+        },
+        "A Machine for Jumping to Conclusions": {
+          translation: "System 1 很適合迅速跳到結論。如果結論很可能正確，偶爾出錯的代價可以接受，而且快速下結論能節省大量時間與努力，那麼跳到結論是有效率的。可是，當情境不熟悉、利害關係很高，而且沒有時間收集更多資訊時，跳到結論就很危險。這些正是直覺錯誤容易發生的情況，而這些錯誤可能需要 System 2 的刻意介入才能避免。",
+          summary: "快速下結論在熟悉低風險情境中有效，但在陌生高風險情境中危險。"
+        },
+        "How Judgments Happen": {
+          translation: "人可以回答的問題數量沒有上限，也可以評估無數屬性。問題會交給 System 2，System 2 會引導注意力並搜尋記憶來尋找答案。System 1 的運作則不同：它持續監控外在世界與心智內部正在發生的事，並在沒有特定意圖、幾乎不需努力的情況下，自動產生對情境各方面的基本評估。這些基本評估在直覺判斷中扮演重要角色，因為它們很容易被拿來替代較困難的問題。System 1 也能把不同維度的強度互相對應，並且像心理散彈槍一樣，在 System 2 打算回答某個特定問題時，自動觸發其他計算。",
+          summary: "System 1 會自動產生基本評估，這些評估常被用來回答更困難的問題。"
+        },
+        "Answering an Easier Question": {
+          translation: "心理生活中一個顯著特徵是：人很少真正被難倒。即使偶爾遇到像 17 乘以 24 這樣沒有立即答案的問題，這種茫然時刻並不常見。心智的正常狀態，是對幾乎所有遇到的事都有直覺感受和意見。若無法很快找到困難問題的滿意答案，System 1 會找出一個相關而較容易的問題，並回答它。這種用一個問題代替另一個問題的運作稱為替代。目標問題是你原本想做出的評估；捷思問題則是你實際回答的較簡單問題。System 2 有機會拒絕或修正這個直覺答案，但懶惰的 System 2 往往走最省力的路，未經太多檢查就認可捷思答案。人可能沒有注意到，自己其實沒有回答原本被問的問題。",
+          summary: "System 1 會用較容易的捷思問題替代困難問題，System 2 有時會直接接受這個直覺答案。"
+        }
+      },
+      wise: {
+        "Research Origins": {
+          translation: "這篇文章的出發點，是需要區分真正的解題行為，以及快到不足以代表真實解題歷程的作答。",
+          summary: "rapid guessing 是資料解釋與測量效度問題。"
+        },
+        "Identifying Rapid Guessing": {
+          translation: "反應時間門檻可用來標記那些太快、因而不應被視為解題行為的反應。",
+          summary: "辨識 rapid guessing 的核心線索是反應時間門檻。"
+        },
+        "Interpretation": {
+          translation: "rapid guessing 通常應解釋為測驗作答投入不足，而不是直接解釋為能力低落的證據。",
+          summary: "快速猜答更接近投入不足，而不等同於能力不足。"
+        },
+        "Implications": {
+          translation: "如果忽略 rapid guessing，分數可能受到污染，分數解釋也會變得較薄弱。",
+          summary: "rapid guessing 會削弱測驗分數的解釋效度。"
+        },
+        "Closing Comments": {
+          translation: "研究者應事先規劃如何使用反應時間資料，尤其是在低風險或類遊戲的評量情境中。",
+          summary: "反應時間資料需要在研究設計階段就被納入考量。"
+        }
+      }
+    };
+
+    Object.entries(rewrittenSectionText).forEach(([docKey, sectionText]) => {
+      documents[docKey].sections.forEach(section => {
+        if (sectionText[section.label]) {
+          Object.assign(section, sectionText[section.label]);
+        }
+      });
+    });
+
+    documents.wise.sections = [
+      {
+        label: "第 1 段",
+        english: `The rise of computer-based testing has brought with it the capability to measure more aspects of a test event than simply the answers selected or constructed by the test taker. One behavior that has drawn much research interest is the time test takers spend responding to individual multiple-choice items. In particular, very short response time-termed rapid guessing-has been shown to indicate disengaged test taking, regardless whether it occurs in high-stakes or low-stakes testing contexts.`,
+        translation: "電腦化測驗的興起，使研究者能測量測驗事件中比受試者所選答案或建構答案更多的面向。其中一種受到大量研究關注的行為，是受試者回答個別選擇題時所花費的時間。特別是非常短的反應時間，也就是所謂的 快速猜答(rapid guessing)，已被證明可以指出未投入的測驗作答，不論它發生在高風險或低風險測驗情境中。",
+        summary: "電腦化測驗讓反應時間成為可分析資料；非常短的反應時間可作為未投入作答的線索。"
+      },
+      {
+        label: "第 2 段",
+        english: `This article examines rapid-guessing behavior-its theoretical conceptualization and underlying assumptions, methods for identifying it, misconceptions regarding its dynamics, and the contextual requirements for its proper interpretation. It is argued that because it does not reflect what a test taker knows and can do, a rapid guess to an item represents a choice by the test taker to momentarily opt out of being measured.`,
+        translation: "本文檢視 快速猜答行為(rapid-guessing behavior)，包括它的理論概念化與基礎假設、辨識它的方法、對其動態的誤解，以及正確詮釋它時所需的情境條件。本文主張，由於 快速猜答(rapid guess) 並不反映受試者知道什麼、能做什麼，因此對某一題做出 快速猜答(rapid guess) 代表受試者選擇暫時退出被測量的狀態。",
+        summary: "快速猜答(rapid guessing)不是能力表現，而是受試者在該題上暫時退出測量。"
+      },
+      {
+        label: "第 3 段",
+        english: `As a result, rapid guessing tends to negatively distort scores and thereby diminish validity. Therefore, because rapid guesses do not contribute to measurement, it makes little sense to include them in scoring.`,
+        translation: "因此，快速猜答(rapid guessing) 往往會負向扭曲分數，進而降低效度。所以，由於 快速猜答(rapid guesses) 並不對測量有所貢獻，將它們納入計分並沒有太大意義。",
+        summary: "快速猜答(rapid guessing)會扭曲分數；若它不構成測量，就不應被視為有效計分資料。"
+      },
+      {
+        label: "第 4 段",
+        english: `The validity of the resulting score, however, depends in part on the assumption that all of the item responses reflect what the test taker knows and can do. This requires that the test taker remains engaged throughout a test event, and applies his or her knowledge, skills, and abilities when responding to each item.`,
+        translation: "然而，最後所得分數的效度，部分取決於一項假設：所有題目反應都反映受試者知道什麼、能做什麼。這要求受試者在整個測驗事件中保持投入，並在回答每一題時運用自己的知識、技能與能力。",
+        summary: "測驗分數要有效，前提是受試者真的投入作答並運用能力。"
+      },
+      {
+        label: "第 5 段",
+        english: `When this happens, at least some of the item responses will not reflect what the test taker knows and can do, which threatens the validity of the resulting test score.`,
+        translation: "當受試者脫離測驗作答歷程時，至少有部分題目反應將無法反映受試者知道什麼、能做什麼，這會威脅最後測驗分數的效度。",
+        summary: "未投入作答會讓題目反應失去能力代表性，進而威脅分數效度。"
+      },
+      {
+        label: "第 6 段",
+        english: `The first, which I will call the Test Event Data Set, consisted of 415,437 MAP Growth test events in Reading (Grades 2-11), collected from a single U.S. state during the 2013-2014 school year. Each MAP Growth Reading item has four response options. The second data set, called the Item Data Set, focused on six items chosen arbitrarily from the MAP Growth Reading item pool. The only selection requirement for these items was that each item had to have been administered during at least 15,000 test events.`,
+        translation: "第一組資料稱為 測驗事件資料集(Test Event Data Set)，包含 2013-2014 學年度從美國單一州蒐集的 415,437 筆 MAP Growth 閱讀測驗(MAP Growth Reading) 測驗事件，年級為 2 到 11 年級。每一道 MAP Growth 閱讀測驗(MAP Growth Reading) 題目都有四個選項。第二組資料稱為 題目資料集(Item Data Set)，聚焦於從 MAP Growth 閱讀測驗(MAP Growth Reading) 題庫中任意選出的六道題目。這些題目唯一的選取條件，是每一題都必須至少在 15,000 筆測驗事件中被施測過。",
+        summary: "研究使用 415,437 筆測驗事件與六題大型施測題目，資料量足以支持反應時間分析。"
+      },
+      {
+        label: "第 7 段",
+        english: `In rapid-guessing behavior, the examinee responds rapidly to items as time expires; accuracy will be at or near chance because the examinee is not fully considering the items. The examinee may skim the item briefly for keywords, but the examinee does not completely read the item when engaging in rapid-guessing behavior.`,
+        translation: "在 快速猜答行為(rapid-guessing behavior) 中，受試者會在時間即將結束時快速回答題目；由於受試者沒有充分思考題目，正確率會等於或接近機率水準。受試者可能只是短暫瀏覽題目、尋找關鍵字，但在進行 快速猜答行為(rapid-guessing behavior) 時，並沒有完整閱讀題目。",
+        summary: "快速猜答(rapid guessing)的特徵是作答很快、正確率接近猜測，而且沒有完整閱讀題目。"
+      },
+      {
+        label: "第 8 段",
+        english: `In contrast, in solution behavior, the examinee actively tries to determine the correct answer to every item. The examinee reads each item carefully and fully considers the answer. Accuracy will depend on item difficulty and other item characteristics and on the examinee's ability.`,
+        translation: "相對地，在 解題作答(solution behavior) 中，受試者會主動嘗試判斷每一題的正確答案。受試者會仔細閱讀每一題，並充分思考答案。正確率將取決於題目難度、其他題目特徵，以及受試者的能力。",
+        summary: "有效解題反應包含閱讀、思考與能力運用，正確率才具有測量意義。"
+      },
+      {
+        label: "第 9 段",
+        english: `In practice, the differentiation of rapid-guessing behavior from solution behavior requires the establishment of a time threshold, which is used to classify individual item responses as reflecting one of the two response behaviors.`,
+        translation: "在實務上，要區分 快速猜答行為(rapid-guessing behavior) 與 解題作答(solution behavior)，必須建立一個時間門檻(time threshold)，用來將個別題目反應分類為兩種作答行為之一。",
+        summary: "辨識快速猜答(rapid guessing)的操作核心是設定單題反應時間門檻(time threshold)。"
+      },
+      {
+        label: "第 10 段",
+        english: `False positives will occur when effortful responses are classified as rapid guesses, with false negatives occurring when noneffortful responses are classified as solution behaviors. Reducing the number of false positives will increase the frequency of false negatives, and vice versa.`,
+        translation: "當投入作答的反應被分類為 快速猜答(rapid guesses) 時，會出現偽陽性；當未投入作答的反應被分類為 解題作答(solution behaviors) 時，會出現偽陰性。減少偽陽性的數量會增加偽陰性的頻率，反之亦然。",
+        summary: "時間門檻(time threshold)必然涉及誤判取捨，門檻設定不能只追求單一方向。"
+      },
+      {
+        label: "第 11 段",
+        english: `Wise and Ma found, moreover, that the point of increase could be reasonably approximated using a threshold value equal to 10% of the mean response time given to the item (with a maximum threshold value of 10 seconds).`,
+        translation: "此外，Wise 與 Ma 發現，可以用等於該題平均作答時間 10% 的門檻值來合理近似正確率開始上升的位置，但門檻值最高為 10 秒。",
+        summary: "常模門檻法(normative threshold method) 的計算規則是題目平均反應時間的 10%，且上限為 10 秒。"
+      },
+      {
+        label: "第 12 段",
+        english: `To address this problem, moving average accuracy was calculated across overlapping 3-second intervals, which smoothed the trend across time. For example, the value at 5 seconds equaled the weighted average of the values at 4, 5, and 6 seconds.`,
+        translation: "為了處理這個問題，作者在重疊的 3 秒區間中計算移動平均正確率(moving average accuracy)，以平滑時間上的趨勢。例如，5 秒位置的值等於 4 秒、5 秒與 6 秒位置數值的加權平均。",
+        summary: "作者用重疊 3 秒區間的移動平均正確率(moving average accuracy)檢查門檻位置。"
+      },
+      {
+        label: "第 13 段",
+        english: `For Item 1, accuracy remained fairly constant until 10 seconds, after which there was a consistent increase. This suggests that the threshold should be set at 10 seconds because, beyond that time, more accurate engaged responses had begun to appear. The graph for Item 1 also shows the normative threshold method value (9.40 seconds).`,
+        translation: "對 題目 1(Item 1) 而言，正確率在 10 秒之前大致維持穩定，之後才出現持續上升。這表示門檻應設定在 10 秒，因為超過這個時間後，較正確的投入作答反應已開始出現。題目 1(Item 1) 的圖也顯示 常模門檻法(normative threshold method) 所得的數值為 9.40 秒。",
+        summary: "題目 1(Item 1) 的實證趨勢支持約 10 秒的門檻，計算法得到 9.40 秒。"
+      },
+      {
+        label: "第 14 段",
+        english: `For Item 2, the accuracy increase began sooner. After 7 seconds, accuracy showed a consistent increase, which was closely approximated by the 10% normative threshold value of 6.74 seconds.`,
+        translation: "對 題目 2(Item 2) 而言，正確率較早開始上升。7 秒之後，正確率呈現持續上升，而 10% 常模門檻(normative threshold) 所得的 6.74 秒與此相當接近。",
+        summary: "題目 2(Item 2) 的正確率約 7 秒後上升，計算法得到 6.74 秒。"
+      },
+      {
+        label: "第 15 段",
+        english: `Under the demands-capacity model, whenever an item is presented the test taker compares his or her effort capacity to the resource demands of the item. If effort capacity is high enough, the test taker will engage in solution behavior; otherwise, rapid guessing will occur.`,
+        translation: "在 需求-容量模型(demands-capacity model) 中，每當題目呈現時，受試者會將自己的努力容量與該題所需的資源要求進行比較。如果努力容量足夠高，受試者就會進入 解題作答(solution behavior)；否則，快速猜答(rapid guessing) 就會發生。",
+        summary: "快速猜答(rapid guessing)可由題目需求與受試者當下努力容量的落差來解釋。"
+      },
+      {
+        label: "第 16 段",
+        english: `RTE equals the proportion of administered items that were solution behaviors during a test event, and provides a useful index of a test taker's overall engagement. The mean response times for rapid guesses were under 5 seconds, while the values for solution behaviors averaged over a minute.`,
+        translation: "反應時間投入度(RTE) 等於一場測驗事件中被施測題目裡屬於 解題作答(solution behaviors) 的比例，並提供受試者整體投入程度的有用指標。快速猜答(rapid guesses) 的平均反應時間低於 5 秒，而 解題作答(solution behaviors) 的平均值超過 1 分鐘。",
+        summary: "反應時間投入度(RTE) 是有效解題比例；資料顯示快速猜答(rapid guessing)不到 5 秒，有效解題平均超過 1 分鐘。"
+      },
+      {
+        label: "第 17 段",
+        english: `Table 1 shows that the mean times for these test takers were the longest for solution behaviors; the mean time spent during solution behavior was 79 times that spent during rapid guessing. These results indicate that test takers spend far more time on solution behaviors, even when a high proportion of rapid guesses are present.`,
+        translation: "表 1(Table 1) 顯示，這些受試者在 解題作答(solution behaviors) 上的平均時間最長；解題作答(solution behavior) 的平均花費時間是 快速猜答(rapid guessing) 的 79 倍。這些結果表示，即使 快速猜答(rapid guesses) 的比例很高，受試者在 解題作答(solution behaviors) 上仍然花費遠多於快速猜答(rapid guessing)的時間。",
+        summary: "在 反應時間投入度(RTE) < .40 的低投入組中，有效解題時間仍是快速猜答(rapid guessing)的 79 倍。"
+      },
+      {
+        label: "第 18 段",
+        english: `The mean accuracy of rapid guesses, in contrast, remained near the .25 value that would be expected under random guessing to four-choice multiple-choice items.`,
+        translation: "相對地，快速猜答(rapid guesses) 的平均正確率維持在接近 .25 的數值，這正是四選一選擇題在隨機猜測下所預期的正確率。",
+        summary: "快速猜答(rapid guessing)正確率接近四選一隨機猜測的 25%。"
+      },
+      {
+        label: "第 19 段",
+        english: `Solution behaviors exhibited a monotonic increase in accuracy across quintiles, consistent with the assumption that accuracy on the reading items was positively related to reading achievement. The patterns for rapid guesses, in contrast, showed little to no evidence of a positive relationship.`,
+        translation: "解題作答(solution behaviors) 的正確率在五分位中呈現單調上升，這符合閱讀題正確率與閱讀成就正相關的假設。相對地，快速猜答(rapid guesses) 的型態幾乎沒有顯示出正向關係的證據。",
+        summary: "有效解題能反映閱讀能力；快速猜答(rapid guessing)幾乎不能反映能力高低。"
+      },
+      {
+        label: "第 20 段",
+        english: `Under rapid guessing, however, an interesting pattern emerged. Option B was almost always the most frequently chosen option, option D was the least frequently chosen, with the frequencies for options A and C somewhere in between.`,
+        translation: "然而，在 快速猜答(rapid guessing) 下出現了一個有趣的型態。B 選項幾乎總是最常被選的選項，D 選項最少被選，A 與 C 的選擇頻率則介於兩者之間。",
+        summary: "快速猜答(rapid guessing)並非均勻隨機；選項位置本身會影響快速猜答(rapid guessing)的正確率。"
+      },
+      {
+        label: "第 21 段",
+        english: `Most of the time (56%), all four option positions were selected, at least three were selected 91% of the time, and a single position was selected only 1% of the time. The diversity of option selections suggests that test takers tend to make a deliberate choice among the different options when they rapid guess, rather than simply reflexively choosing a single option.`,
+        translation: "多數時候，也就是 56% 的情況下，四個選項位置都曾被選到；91% 的情況下至少選過三個選項位置；只有 1% 的情況只選單一位置。選項選擇的多樣性表示，受試者在 快速猜答(rapid guess) 時傾向於在不同選項之間做出一個有意的選擇，而不是單純反射式地一直選同一個選項。",
+        summary: "快速猜答(rapid guessing)不是一直按同一選項，而是一種極短時間內的直覺選擇。"
+      },
+      {
+        label: "第 22 段",
+        english: `Once a test taker chooses to give a rapid guess to an item, measurement is momentarily suspended. An item has been administered, and a response will be given, but because that response does not reflect what that test taker knows and can do, measurement will not occur.`,
+        translation: "一旦受試者選擇對某題做出 快速猜答(rapid guess)，測量就會暫時中止。題目已經被施測，也會產生一個反應；但由於該反應並不反映受試者知道什麼、能做什麼，測量並沒有真正發生。",
+        summary: "快速猜答(rapid guessing)發生時，題目有答案，但該答案不構成真正測量。"
+      },
+      {
+        label: "第 23 段",
+        english: `Because rapid guesses do not constitute measurement, it makes little sense to include them in scoring. The degree of bias increases with the number of rapid guesses, and the amount of distortion can get very large. It has been found, for example, that in extreme cases MAP Growth scores can be distorted by four logits or more.`,
+        translation: "由於 快速猜答(rapid guesses) 並不構成測量，將它們納入計分沒有太大意義。偏誤程度會隨 快速猜答(rapid guesses) 的數量增加而增加，而且扭曲幅度可能變得非常大。例如，已有研究發現，在極端情況下，MAP Growth 測驗(MAP Growth) 分數可能被扭曲達四個 洛吉特(logits) 或更多。",
+        summary: "快速猜答(rapid guessing)會造成系統性分數偏誤，嚴重時可扭曲四個 洛吉特(logits) 以上。"
+      },
+      {
+        label: "第 24 段",
+        english: `Validity requires engaged test takers, and the research on rapid-guessing behavior has shown that we can now identify disengaged item responses that distort measurement. The detection of rapid guessing is a unique capability of CBTs, and as their use becomes more common the identification of disengaged item responses should become a best practice that supports our ability to provide valid scores to educators.`,
+        translation: "效度需要投入作答的受試者，而 快速猜答行為(rapid-guessing behavior) 的研究已顯示，現在可以辨識出會扭曲測量的未投入題目反應。快速猜答(rapid guessing) 的偵測是電腦化測驗的一項獨特能力，隨著電腦化測驗更普遍使用，辨識未投入題目反應應成為一種最佳實務，以支持我們向教育者提供有效分數的能力。",
+        summary: "辨識快速猜答(rapid guessing)應成為電腦化測驗中支持分數效度的實務作法。"
+      }
+    ];
+
+    documents.wiseKong = {
+      shortName: "Wise & Kong",
+      title: "Wise & Kong (2005)",
+      subtitle: "Response Time Effort: A New Measure of Examinee Motivation in Computer-Based Tests",
+      file: "wise_kong_2005_response_time_effort.pdf",
+      meta: ["主選期刊論文", "實證研究", "OpenAlex 引用 606 次", "Applied Measurement in Education"],
+      summary: [
+        "Wise 與 Kong (2005) 發表於 Applied Measurement in Education，是以電腦化測驗(computer-based testing, CBT)實際作答資料為基礎的期刊實證研究。它把反應時間資料轉化為可檢驗的作答投入指標，適合作為本次報告的主選核心文獻。",
+        "文獻的重要性在於，它提出反應時間努力(response time effort, RTE)作為衡量受試者作答投入程度的指標。作者的核心想法是：如果受試者在某一題上的反應時間短到不足以閱讀與思考題目，該反應就不宜被視為真正的解題行為(solution behavior)，而應被標記為快速猜答(rapid guessing)。",
+        "這篇文獻是快速猜答研究的重要基礎文獻。OpenAlex 查證結果顯示，截至 2026 年 6 月資料更新，本文引用數為 606 次，且標準化引用百分位位於前 10%。後續 Wise (2017) 的快速猜答理論整理也引用此文，代表它在反應時間、測驗投入、低風險測驗(low-stakes assessment)效度議題中具有基礎地位。",
+        "放在我的論文中，這篇文獻提供一個非常清楚的判讀框架：Kahoot! 中的快速作答不能直接等同於理解或熟練，必須結合作答正確性、題目內容、反應時間與投入程度來判斷。這能支撐我的研究在分析學生即時互動答題資料時，不只看答對率，也要處理作答行為的品質。"
+      ],
+      framework: [
+        {
+          heading: "研究問題：低風險測驗中的投入程度",
+          body: "文章從低風險測驗(low-stakes assessment)的效度問題出發。當測驗結果對學生沒有直接後果時，部分學生可能不投入作答，導致測驗分數無法真實反映能力。作者因此把研究焦點放在「如何從電腦化測驗的反應時間資料中辨識作答投入」上。"
+        },
+        {
+          heading: "核心概念：解題行為與快速猜答",
+          body: "全文建立在兩種作答行為的區分上：解題行為(solution behavior)指受試者有投入閱讀、理解與判斷題目的作答；快速猜答(rapid guessing)則指反應時間短到不足以完成合理解題歷程的作答。這個區分讓反應時間不只是速度，而是可用來判斷測驗投入的行為證據。"
+        },
+        {
+          heading: "指標建構：反應時間努力",
+          body: "每一題先依反應時間閾值(time threshold)判定是否為解題行為，再把一名受試者在整份測驗中屬於解題行為的題數比例，定義為反應時間努力(response time effort, RTE)。RTE 接近 1 代表大多數題目都呈現投入解題；RTE 愈低，代表快速猜答比例愈高。"
+        },
+        {
+          heading: "效度檢驗：五項假設",
+          body: "文章不是只提出指標，而是以五項研究假設檢驗 RTE 的測量品質：RTE 應具備足夠信度、應與自陳努力相關、應不只是學業能力的替代指標、快速猜答的正確率應接近隨機猜測、RTE 應能產生類似動機篩選(motivation filtering)的效果。"
+        }
+      ],
+      method: [
+        "研究樣本來自 2003 年秋季某大學新生的一般教育評量。原本有超過 3,500 名新生參與相關測驗，本文分析的是其中完成資訊素養測驗(Information Literacy Test, ILT)且具備 SAT 資料的 472 名學生。因 34 名學生缺少一項或多項 SAT 分數，這 34 名學生排除於分析之外，最後樣本數為 N = 472。",
+        "測驗工具為 49 題的資訊素養測驗(Information Literacy Test, ILT)，分數代表受試者答對題目的百分比。本文報告 ILT 分數的信度為 coefficient alpha = .83。研究同時蒐集受試者自陳努力(self-reported effort)、個人適配指標(person-fit statistic)、總作答時間(total test time)、SAT-Verbal 與 SAT-Quantitative，用來檢驗 RTE 的聚斂效度與區辨效度。",
+        "計算方法的第一步，是為每一題設定反應時間閾值(time threshold)。作者依題目表面特徵，特別是題長與是否含圖表，估計一題至少需要多少時間才有合理機會閱讀題目並辨識正確答案。若某受試者在該題的反應時間低於閾值，該題被判定為快速猜答(rapid guessing)；若高於或等於閾值，則被判定為解題行為(solution behavior)。",
+        "計算方法的第二步，是建立二元指標 SBij。對第 i 位受試者在第 j 題的反應，若屬解題行為(solution behavior)，SBij = 1；若屬快速猜答(rapid guessing)，SBij = 0。接著以 RTEi = sum(SBij) / k 計算該受試者的反應時間努力(response time effort, RTE)，其中 k 是測驗題數。RTE 介於 0 到 1，代表該受試者在整份測驗中呈現解題行為的比例。",
+        "研究假設的檢驗方式包含：以 coefficient alpha 檢驗 RTE 的內部一致性(internal consistency)；以相關分析檢驗 RTE 與自陳努力、個人適配、測驗表現、SAT 能力指標之關係；以 RTE 分組比較低、中、高投入組在測驗表現與自陳努力上的差異；以快速猜答反應的正確率是否接近隨機猜測來檢驗快速猜答是否真不同於解題行為；最後再比較不同動機篩選(motivation filtering)門檻對平均分數、信度、SEM 與外部效標相關的影響。"
+      ],
+      results: [
+        "RTE 分布呈高度負偏態，多數學生接近完全投入。472 名受試者中，有 299 人的 RTE = 1.0；最低觀察到的 RTE = .20，表示該名受試者只有約五分之一題目呈現解題行為(solution behavior)。",
+        "RTE 的信度非常高。以 SBij 的二元資料估計 coefficient alpha，得到 alpha = .97，明顯高於 .80 最低標準，因此假設一獲得支持。",
+        "RTE 具備聚斂效度。Table 1 顯示，RTE 與自陳努力(self-reported effort)的相關為 .25，與個人適配(person fit)的相關為 -.42，均達顯著。這表示 RTE 確實與其他努力或作答品質指標有關，但又不是完全相同的構念。",
+        "RTE 不是學業能力的替代品。RTE 與 SAT-Verbal 的相關為 .06，與 SAT-Quantitative 的相關為 -.02，接近零；這支持假設三，也表示 RTE 測到的主要是作答投入，而不是單純能力高低。",
+        "RTE 與測驗表現高度相關。Table 1 顯示，RTE 與 ILT 測驗表現的相關為 .54，高於自陳努力與測驗表現的相關 .34，也高於總作答時間與測驗表現的相關 .26。這代表只看總時間不夠，分題層級的快速猜答判斷更能說明測驗表現。",
+        "RTE 分組差異非常明顯。Table 2 顯示，RTE < .80 組的 ILT 平均為 37.87，.80-.90 組為 47.33，RTE > .90 組為 63.26；組間差異 F(2,469) = 87.22, p < .001, eta squared = .26。自陳努力也從 12.50、13.33 提高到 16.38，F(2,469) = 16.41, p < .001。",
+        "快速猜答的正確率接近隨機猜測。Table 3 顯示，快速猜答反應的表現平均為 28.74，隨機猜測期望值為 24.73，差異未達顯著 t(37) = 1.16, p = .25, effect size = .19；相對地，解題行為的平均為 61.66，顯著高於隨機猜測 t(37) = 8.23, p < .001, effect size = 1.33。",
+        "動機篩選(motivation filtering)結果支持 RTE 的應用價值。Table 4 顯示，全部樣本的 ILT 平均為 61.68；若只保留 RTE >= .90 的學生，平均提高到 63.26，SAT-Verbal 與測驗分數相關從 .50 提高到 .58，但 SAT-Verbal 平均幾乎不變，從 574.79 到 575.77。這表示篩除低投入作答可改善分數解釋，而不是單純留下能力較高的人。"
+      ],
+      sections: window.wiseKongFullSections || [
+        {
+          label: "摘要：RTE 的提出",
+          english: `When low-stakes assessments are administered to examinees, the degree to which examinees give their best effort is often unclear, complicating the validity and interpretation of the resulting test scores. This study introduces a new method for measuring examinee test-taking effort on computer-based test items based on item response time. This measure, termed response time effort (RTE), is based on the hypothesis that when administered an item, unmotivated examinees will answer too quickly (i.e., before they had time to read and fully consider the item). Psychometric characteristics of RTE scores were empirically investigated and supportive evidence for score reliability and validity was found. Potential applications of RTE scores and their implications are discussed.`,
+          translation: "當低風險評量(low-stakes assessments)施測於受試者時，受試者投入最大努力的程度往往並不清楚，因而使所得測驗分數的效度與解釋變得複雜。本研究介紹一種新方法，以題目的反應時間(item response time)為基礎，測量受試者在電腦化測驗題目上的作答努力。這項測量稱為反應時間努力(response time effort, RTE)，其基礎假設是：當未具動機的受試者面對題目時，會過快作答，也就是在尚未有時間閱讀並充分思考題目前就作答。RTE 分數的心理計量特性經由實證檢驗，並找到支持分數信度與效度的證據。RTE 分數的潛在應用及其意涵也會被討論。",
+          summary: "RTE 是以反應時間衡量作答努力的指標，核心問題是低風險測驗中的投入程度不明會影響分數效度。"
+        },
+        {
+          label: "效度假設：努力與分數",
+          english: `When we measure an examinee's proficiency by administering an achievement test, we implicitly assume that the examinee will try to show us what he or she knows and can do. The validity of an inference made about the examinee on the basis of his or her test score, however, is dependent on the amount of effort that the examinee puts forth while taking the test. Without adequate effort, performance is likely to suffer, resulting in the examinee's test score under-representing his or her true level of proficiency. Low examinee effort thus represents a serious potential threat to test score validity.`,
+          translation: "當我們透過成就測驗來測量受試者的能力時，會隱含地假設受試者會努力展現自己知道什麼、能做什麼。然而，根據測驗分數對受試者所做推論的效度，取決於受試者在作答時投入多少努力。若沒有足夠努力，表現很可能受到損害，使受試者的測驗分數低估其真實能力水準。因此，受試者努力不足對測驗分數效度構成嚴重的潛在威脅。",
+          summary: "測驗分數要能代表能力，前提是受試者真的投入作答。"
+        },
+        {
+          label: "低風險測驗情境",
+          english: `In contrast, there are a number of measurement situations in which examinee effort is viewed as a serious issue by test givers. Whenever a test is perceived as low stakes by examinees, it is reasonable to assume that some will not give their best effort, particularly if there are no important personal consequences associated with test performance. In these situations, examinees may little care if their test scores do not represent their true levels of proficiency, because (a) they will not receive sanctions for poor test performance and (b) strong test performance will not help them obtain something they want.`,
+          translation: "相對地，有許多測量情境會使施測者把受試者努力視為嚴重問題。只要受試者將測驗知覺為低風險(low stakes)，便可合理假設有些人不會投入最大努力，特別是當測驗表現沒有重要個人後果時。在這些情境中，受試者可能不太在意測驗分數是否代表其真實能力水準，因為：(a) 測驗表現不佳不會受到懲罰，(b) 測驗表現良好也不會幫助他們取得想要的事物。",
+          summary: "低風險測驗容易出現努力不足，因此分數效度更需要被檢查。"
+        },
+        {
+          label: "RTE 指標建構",
+          english: `Occurrences of rapid-guessing behavior represent the basic component in our new measure of examinee effort, which we termed response time effort (RTE). Procedurally, a test is considered a series of items presented to an examinee, and the presence of solution behavior is evaluated for each item. For item i, there is a threshold, Ti, that represents the response time boundary between rapid-guessing behavior and solution behavior. Given an examinee j's response time, RTij, to item i, a dichotomous index of item solution behavior, SBij, is computed as 1 if RTij is greater than or equal to Ti, and 0 otherwise. The index of overall response time effort for examinee j to the test is given by RTEj = sum(SBij) / k, where k = the number of items in the test. RTE scores range from zero to one, and represent the proportion of test items for which the examinees exhibited solution behavior.`,
+          translation: "快速猜答行為(rapid-guessing behavior)的出現，是這項受試者努力新測量的基本組成，這項測量稱為反應時間努力(response time effort, RTE)。在程序上，測驗被視為呈現給受試者的一系列題目，而每一題都會評估是否出現解題行為(solution behavior)。對第 i 題而言，存在一個閾值 Ti，代表快速猜答行為與解題行為之間的反應時間界線。給定受試者 j 在第 i 題的反應時間 RTij，題目解題行為的二元指標 SBij 會被計算出來：若 RTij 大於或等於 Ti，則 SBij = 1；否則 SBij = 0。受試者 j 在整份測驗上的整體反應時間努力指標為 RTEj = sum(SBij) / k，其中 k 是測驗題數。RTE 分數介於 0 到 1，代表受試者呈現解題行為的測驗題目比例。",
+          summary: "RTE 把每題反應時間轉換為解題行為比例，用來表示整份測驗中的作答投入。"
+        },
+        {
+          label: "五個研究假設",
+          english: `Once RTE had been specified, our general goal became to explore its psychometric properties. To this end, we generated five research hypotheses that, if supported, would make a strong case for the validity of RTE as an index of examinee test-taking effort. These hypotheses were then empirically evaluated. RTE scores should demonstrate adequate levels of reliability. RTE scores should be correlated with other measures of examinee test-taking effort. RTE scores should not be correlated with measures of academic ability. Instances of rapid-guessing behavior should yield item scores that are correct at a rate consistent with chance. RTE scores should show motivation filtering effects similar to those found with other measures of examinee effort.`,
+          translation: "一旦 RTE 被界定之後，整體目標便轉向探索其心理計量特性。為此，提出五個研究假設；如果這些假設獲得支持，就能有力支持 RTE 作為受試者測驗作答努力指標的效度。這些假設接著接受實證評估。RTE 分數應展現足夠的信度。RTE 分數應與其他受試者作答努力測量相關。RTE 分數不應與學業能力測量相關。快速猜答行為的題目分數，其正確率應與機率水準一致。RTE 分數應展現與其他受試者努力測量相似的動機篩選(motivation filtering)效果。",
+          summary: "RTE 的可用性透過信度、聚斂效度、區辨效度、猜測水準與動機篩選效果來檢驗。"
+        },
+        {
+          label: "研究方法：樣本與測驗",
+          english: `The examinees used in this study were 506 freshmen at a medium-sized southeastern university who received computer-based assessment tests at the beginning of the fall, 2003 semester. All incoming freshmen, totaling over 3500, were required to participate in testing as part of the university's general education assessment. One or more SAT scores were missing for 34 examinees; these examinees were consequently deleted from the analyses, leaving a final sample size of 472. The achievement test used in this study was an 80-item pilot form of the Information Literacy Test (ILT), which is a locally developed multiple-choice test used to assess student skills in finding, critically evaluating, and using information effectively. ILT scores represent the percentage of items passed by the examinee. In the current study, the reliability of the ILT scores was acceptable, with coefficient alpha equal to .83.`,
+          translation: "本研究使用的受試者，是美國東南部一所中型大學的 506 名新生；他們在 2003 年秋季學期開始時接受電腦化評量測驗。所有入學新生，總數超過 3,500 人，都被要求參加測驗，作為大學通識教育評量的一部分。有 34 名受試者缺少一項或多項 SAT 分數，因此被排除於分析之外，最後樣本數為 472。本研究使用的成就測驗，是 80 題試辦版資訊素養測驗(Information Literacy Test, ILT)；這是一份在地發展的選擇題測驗，用來評量學生有效尋找、批判性評估與使用資訊的能力。ILT 分數代表受試者答對題目的百分比。在本研究中，ILT 分數的信度可接受，coefficient alpha 等於 .83。",
+          summary: "研究使用 N = 472 的大學新生資料與資訊素養測驗，具備可檢驗 RTE 的實證基礎。"
+        },
+        {
+          label: "結果：信度與效度",
+          english: `The observed value of alpha was .97, indicating a very high degree of internal consistency. Thus, the RTE scores could be considered reliable, and Hypothesis 1 was supported. RTE scores showed significant correlations with both self-reported effort and person fit. Test performance showed significant correlations with self-reported effort, RTE scores, person fit, and total test time, as well as with the two SAT subscale scores. Interestingly, RTE scores showed the highest correlation, with values exceeding even those of the SAT subscale scores. Table 1 shows that the correlations between RTE scores and the SAT subscale scores were near zero, providing support for Hypothesis 3. Hence, the RTE scores showed evidence of discriminant validity.`,
+          translation: "觀察到的 alpha 值為 .97，表示內部一致性非常高。因此，RTE 分數可被視為具有信度，假設一獲得支持。RTE 分數與自陳努力及個人適配皆呈現顯著相關。測驗表現與自陳努力、RTE 分數、個人適配、總測驗時間，以及兩個 SAT 分量表分數都呈現顯著相關。值得注意的是，RTE 分數呈現最高相關，其數值甚至超過 SAT 分量表分數。表 1 顯示，RTE 分數與 SAT 分量表分數之間的相關接近零，支持假設三。因此，RTE 分數展現出區辨效度的證據。",
+          summary: "RTE 的信度很高，且能反映努力而非單純學業能力。"
+        },
+        {
+          label: "結果：快速猜答與動機篩選",
+          english: `The accuracy of the rapid-guessing responses, which was far lower than that of the solution responses, did not significantly exceed chance level. Therefore, Hypothesis 4 was supported. Table 4 shows the results of motivation filtering based both on RTE scores and on self-reported effort. The results are highly similar for both filtering variables. Successively filtering greater numbers of examinees yielded ILT scores with increased means and decreased standard deviations. Most important, the filtering had the effect of enhancing the convergent validity correlation between ILT scores and an outside criterion, in this case, SAT-Verbal scores. Thus, because the motivation filtering results for RTE scores and self-reported effort were similar, Hypothesis 5 was supported.`,
+          translation: "快速猜答反應的正確率遠低於解題反應，且未顯著超過機率水準。因此，假設四獲得支持。表 4 顯示依據 RTE 分數與自陳努力進行動機篩選的結果。兩種篩選變項的結果高度相似。隨著篩除的受試者人數逐步增加，ILT 分數的平均數提高，標準差降低。最重要的是，篩選提升了 ILT 分數與外部效標之間的聚斂效度相關；在此案例中，外部效標是 SAT-Verbal 分數。因此，由於 RTE 分數與自陳努力的動機篩選結果相似，假設五獲得支持。",
+          summary: "快速猜答接近機率水準；以 RTE 進行動機篩選可改善分數解釋。"
+        }
+      ],
+      thesis: [
+        "我的論文關注 Kahoot! 融入課堂後，學生在互動答題中的表現與學習反應。Wise & Kong (2005) 可以直接支撐我的資料判讀：Kahoot! 會產生答題時間與答題結果，因此不能只看答對率，也應考慮反應時間是否合理、是否可能出現快速猜答(rapid guessing)。",
+        "在研究架構上，這篇文獻能協助我把學生答題行為分成較投入的解題行為(solution behavior)與可能未投入的快速猜答(rapid guessing)。若學生在短時間內答題且錯誤率高，就不能簡單解釋為能力不足；也可能代表沒有投入、亂猜、或只是為了完成遊戲流程。",
+        "在研究方法上，RTE 的想法可轉化為我的分析策略：以每題反應時間、答題正確性、題目難度或題型建立判讀規則，再檢視不同學生或不同課堂階段的投入程度。這能讓 Kahoot! 資料從活動紀錄提升為可解釋的學習行為資料。",
+        "在理論回扣上，Wise & Kong (2005) 負責提供實證方法，Wise (2017) 補充快速猜答的概念與解釋邊界，Kahneman (2011) 則協助說明快速反應可能來自自動化直覺，也可能來自未投入。因此本報告的主軸仍是文獻本身，再回到我的論文應用。"
+      ]
+    };
+
+    authorProfiles.wiseKong = {
+      meta: ["期刊實證文獻", "OpenAlex 引用 606 次", "前 10% 引用百分位", "RTE 基礎文獻"],
+      blocks: [
+        {
+          heading: "發表場域與文獻屬性",
+          body: "Wise 與 Kong (2005) 的 Response Time Effort: A New Measure of Examinee Motivation in Computer-Based Tests 發表於 Applied Measurement in Education，DOI 為 10.1207/S15324818AME1802_2。這篇文章屬於教育測量領域的期刊論文，研究焦點明確放在電腦化測驗中的受試者作答投入與分數效度。"
+        },
+        {
+          heading: "實證性與方法價值",
+          body: "本文以 472 名大學新生資訊素養測驗資料進行分析，明確提出反應時間努力(response time effort, RTE)的計算方式，並以信度、效度、快速猜答正確率與動機篩選(motivation filtering)效果檢驗指標品質。它的價值不只在提出概念，而在把概念轉化為可重複操作的測量程序。"
+        },
+        {
+          heading: "引用數與重要性",
+          body: "OpenAlex 查證結果顯示，本文截至 2026 年 6 月資料更新的引用數為 606 次，標準化引用百分位位於前 10%。它是後續快速猜答(rapid guessing)、反應時間(response time)、測驗投入(test-taking effort)與低風險測驗效度研究的重要基礎文獻。"
+        },
+        {
+          heading: "作者與研究領域",
+          body: "Steven L. Wise 長期研究教育測驗、電腦化測驗與作答投入，後續 2017 年的快速猜答理論整理也延續本文基礎。Xiaojing Kong 共同建立本文的 RTE 指標與實證檢驗，讓快速猜答從直覺觀察轉化為可操作的測量方法。"
+        }
+      ],
+      sources: [
+        { label: "OpenAlex DOI record: Wise & Kong (2005)", url: "https://openalex.org/W1968779470" },
+        { label: "DOI article page", url: "https://doi.org/10.1207/s15324818ame1802_2" },
+        { label: "ERIC full text record", url: "https://eric.ed.gov/?id=ED490203" }
+      ]
+    };
+
+    documents.wise.meta = ["支援期刊論文", "OpenAlex 引用 224 次", "前 10% 引用百分位", "快速猜答理論整理"];
+    documents.kahneman.meta = ["認知理論支援", "OpenAlex 引用 10,449 次", "前 1% 引用百分位", "快思慢想"];
+
+    authorProfiles.wise.meta = ["支援期刊論文", "OpenAlex 引用 224 次", "快速猜答解釋框架"];
+    authorProfiles.wise.blocks.unshift({
+      heading: "引用數與重要性",
+      body: "Wise (2017) 發表於 Educational Measurement: Issues and Practice，OpenAlex 查證引用數為 224 次，標準化引用百分位位於前 10%。本報告將它定位為支援文獻：它不取代 Wise & Kong (2005) 的實證主文獻，而是用來補充快速猜答(rapid guessing)的辨識、解釋與分數效度意涵。"
+    });
+
+    authorProfiles.kahneman.meta = ["理論支援", "OpenAlex 引用 10,449 次", "快思慢想背景"];
+    authorProfiles.kahneman.blocks.unshift({
+      heading: "引用數與重要性",
+      body: "Kahneman (2011) 的 Thinking, Fast and Slow 在 OpenAlex 查證引用數為 10,449 次，標準化引用百分位位於前 1%。它提供快思與慢想的認知心理學架構，可用來說明快速反應的兩種可能來源：一種是熟練後的自動化直覺，另一種則是未充分投入的猜答反應。"
+    });
+
+    let activeMode = "myThesis";
+    let activeDoc = "wiseKong";
+    let sectionIndex = 0;
+    let sectionLang = "zh";
+    let pdfZoomMode = "fit";
+    let pdfZoom = 100;
+
+    const reader = document.getElementById("reader");
+    const flowNodes = Array.from(document.querySelectorAll(".flow-node"));
+    const docButtons = Array.from(document.querySelectorAll(".doc-btn"));
+    const viewerHeading = document.getElementById("viewerHeading");
+    const viewerSubheading = document.getElementById("viewerSubheading");
+    const pdfTools = document.getElementById("pdfTools");
+    const zoomInput = document.getElementById("zoomInput");
+    const fitWidthButton = document.getElementById("fitWidth");
+    const minPdfZoom = 25;
+    const maxPdfZoom = 500;
+
+    function currentDoc() {
+      return documents[activeDoc];
+    }
+
+    function setHeading(extra = "") {
+      const doc = currentDoc();
+      const mode = modeLabels[activeMode];
+      viewerHeading.textContent = `${doc.title}｜${mode.title}`;
+      viewerSubheading.textContent = extra || `${doc.subtitle}｜${mode.mini}`;
+    }
+
+    function pdfHash() {
+      const base = "toolbar=0&navpanes=0&scrollbar=1";
+      if (pdfZoomMode === "fit") {
+        return `${base}&view=FitH&zoom=page-width`;
+      }
+      return `${base}&zoom=${pdfZoom}`;
+    }
+
+    function showPdfFrame(file, heading, subheading, title) {
+      pdfTools.classList.remove("hidden");
+      fitWidthButton.classList.toggle("active", pdfZoomMode === "fit");
+      zoomInput.placeholder = pdfZoomMode === "fit" ? "適寬" : "";
+      zoomInput.value = pdfZoomMode === "fit" ? "" : pdfZoom;
+      viewerHeading.textContent = heading;
+      viewerSubheading.textContent = subheading;
+      reader.innerHTML = `<iframe id="docFrame" title="${title}"></iframe>`;
+      document.getElementById("docFrame").src = `${file}#${pdfHash()}`;
+    }
+
+    function showMyThesisPdf() {
+      showPdfFrame("論文前三章.pdf", "我的前三章｜論文 PDF", "論文前三章.pdf｜本地論文檔案", "我的前三章 PDF");
+    }
+
+    function showPdf() {
+      const doc = currentDoc();
+      showPdfFrame(doc.file, `${doc.title}｜文獻 PDF`, `${doc.subtitle}｜本地 PDF`, "文獻 PDF");
+    }
+
+    function showCurrentPdf() {
+      if (activeMode === "myThesis") {
+        showMyThesisPdf();
+      } else {
+        showPdf();
+      }
+    }
+
+    function fitCurrentPdf() {
+      pdfZoomMode = "fit";
+      showCurrentPdf();
+    }
+
+    function zoomCurrentPdf(delta) {
+      pdfZoom = pdfZoomMode === "fit" ? 100 : pdfZoom;
+      pdfZoom = Math.max(minPdfZoom, Math.min(maxPdfZoom, pdfZoom + delta));
+      pdfZoomMode = "custom";
+      showCurrentPdf();
+    }
+
+    function applyZoomInput() {
+      const typedZoom = Number.parseInt(zoomInput.value, 10);
+      if (!Number.isFinite(typedZoom)) {
+        showCurrentPdf();
+        return;
+      }
+      pdfZoom = Math.max(minPdfZoom, Math.min(maxPdfZoom, typedZoom));
+      pdfZoomMode = "custom";
+      showCurrentPdf();
+    }
+
+    function paragraphList(items) {
+      return items.map(item => `<p>${item}</p>`).join("");
+    }
+
+    function escapeHtml(text) {
+      return String(text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function renderArticle(title, html, metaItems = currentDoc().meta) {
+      pdfTools.classList.add("hidden");
+      setHeading();
+      reader.innerHTML = `
+        <article class="article-panel">
+          <h2>${title}</h2>
+          <div class="meta-row">${metaItems.map(item => `<span class="pill">${item}</span>`).join("")}</div>
+          ${html}
+        </article>
+      `;
+    }
+
+    function showAuthor() {
+      const profile = authorProfiles[activeDoc];
+      const blocks = profile.blocks.map(item => `
+        <div class="content-block">
+          <h3>${escapeHtml(item.heading)}</h3>
+          <p>${escapeHtml(item.body)}</p>
+        </div>
+      `).join("");
+      const sources = `
+        <div class="content-block">
+          <h3>資料來源</h3>
+          <ul>${profile.sources.map(source => `<li><a href="${source.url}" target="_blank" rel="noreferrer">${escapeHtml(source.label)}</a></li>`).join("")}</ul>
+        </div>
+      `;
+      renderArticle("作者介紹", blocks + sources, profile.meta);
+    }
+
+    function showSummary() {
+      renderArticle("中文摘要", `<div class="content-block">${paragraphList(currentDoc().summary)}</div>`);
+    }
+
+    function showFramework() {
+      const blocks = currentDoc().framework.map(item => `
+        <div class="content-block">
+          <h3>${item.heading}</h3>
+          <p>${item.body}</p>
+        </div>
+      `).join("");
+      renderArticle("整篇文獻架構", blocks);
+    }
+
+    function showMethod() {
+      renderArticle("研究方法", `<div class="content-block">${paragraphList(currentDoc().method)}</div>`);
+    }
+
+    function showResults() {
+      renderArticle("研究結果", `<div class="content-block"><ul>${currentDoc().results.map(item => `<li>${item}</li>`).join("")}</ul></div>`);
+    }
+
+    function showSections() {
+      const doc = currentDoc();
+      const section = doc.sections[sectionIndex];
+      const isEnglish = sectionLang === "en";
+      const unitName = activeDoc === "wise" || activeDoc === "wiseKong" ? "段落" : "主題";
+      pdfTools.classList.add("hidden");
+      setHeading(`${doc.subtitle}｜${unitName}導讀 ${sectionIndex + 1}/${doc.sections.length}`);
+      reader.innerHTML = `
+        <article class="article-panel">
+          <h2>${section.label}</h2>
+          <div class="meta-row">
+            <span class="pill">${doc.shortName}</span>
+            <span class="pill">${unitName} ${sectionIndex + 1}</span>
+          </div>
+          <div class="section-nav">
+            <button class="section-btn" type="button" id="prevSection">上一${unitName}</button>
+            <span class="section-index">${sectionIndex + 1} / ${doc.sections.length}</span>
+            <button class="section-btn" type="button" id="nextSection">下一${unitName}</button>
+            <button class="section-btn active" type="button" id="toggleLang">${isEnglish ? "切換中文" : "English"}</button>
+          </div>
+          <div class="content-block">
+            <p class="${isEnglish ? "source-text" : ""}">${escapeHtml(isEnglish ? section.english : section.translation)}</p>
+            <p class="section-summary">${escapeHtml(section.summary)}</p>
+          </div>
+        </article>
+      `;
+      document.getElementById("prevSection").addEventListener("click", () => {
+        sectionIndex = Math.max(0, sectionIndex - 1);
+        showSections();
+      });
+      document.getElementById("nextSection").addEventListener("click", () => {
+        sectionIndex = Math.min(currentDoc().sections.length - 1, sectionIndex + 1);
+        showSections();
+      });
+      document.getElementById("toggleLang").addEventListener("click", () => {
+        sectionLang = sectionLang === "zh" ? "en" : "zh";
+        showSections();
+      });
+    }
+
+    function showThesis() {
+      renderArticle("回扣我的論文", `<div class="content-block">${paragraphList(currentDoc().thesis)}</div>`);
+    }
+
+    function render() {
+      flowNodes.forEach(button => button.classList.toggle("active", button.dataset.mode === activeMode));
+      docButtons.forEach(button => button.classList.toggle("active", button.dataset.doc === activeDoc));
+      if (activeMode === "myThesis") showMyThesisPdf();
+      if (activeMode === "pdf") showPdf();
+      if (activeMode === "author") showAuthor();
+      if (activeMode === "summary") showSummary();
+      if (activeMode === "framework") showFramework();
+      if (activeMode === "method") showMethod();
+      if (activeMode === "results") showResults();
+      if (activeMode === "sections") showSections();
+      if (activeMode === "thesis") showThesis();
+    }
+
+    flowNodes.forEach(button => {
+      button.addEventListener("click", () => {
+        activeMode = button.dataset.mode;
+        if (activeMode === "myThesis" || activeMode === "pdf") {
+          pdfZoomMode = "fit";
+          pdfZoom = 100;
+        }
+        if (activeMode === "sections") {
+          sectionIndex = 0;
+          sectionLang = "zh";
+        }
+        render();
+      });
+    });
+
+    docButtons.forEach(button => {
+      button.addEventListener("click", () => {
+        activeDoc = button.dataset.doc;
+        sectionIndex = 0;
+        sectionLang = "zh";
+        render();
+      });
+    });
+
+    fitWidthButton.addEventListener("click", fitCurrentPdf);
+    document.getElementById("zoomIn").addEventListener("click", () => zoomCurrentPdf(10));
+    document.getElementById("zoomOut").addEventListener("click", () => zoomCurrentPdf(-10));
+    zoomInput.addEventListener("change", applyZoomInput);
+    zoomInput.addEventListener("keydown", event => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        applyZoomInput();
+      }
+    });
+
+    document.addEventListener("keydown", event => {
+      if (activeMode !== "sections") return;
+      if (event.key === "ArrowLeft") {
+        sectionIndex = Math.max(0, sectionIndex - 1);
+        showSections();
+      }
+      if (event.key === "ArrowRight") {
+        sectionIndex = Math.min(currentDoc().sections.length - 1, sectionIndex + 1);
+        showSections();
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
